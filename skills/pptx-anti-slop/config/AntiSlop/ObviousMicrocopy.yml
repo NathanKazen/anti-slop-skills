@@ -1,0 +1,17 @@
+# D - Microcopy that states the obvious or omits destination context.
+extends: existence
+message: "Empty microcopy ('%s'). State a concrete action and target (e.g., 'Download Q3 Report (PDF, 2.4 MB)')."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:klik|ketuk|tekan)\s+(?:di\s+)?sini\b'
+  - '\b(?:click|tap)\s+here\b'
+  - '\b(?:gunakan|pakai|isi(?:lah)?|lengkapi)\s+(?:formulir|form)\s+(?:di\s+)?(?:bawah|berikut)(?:\s+ini)?\b'
+  - '\b(?:gunakan|tekan|klik)\s+tombol\s+(?:di\s+)?(?:bawah|berikut)(?:\s+ini)?\s+untuk\b'
+  - '\buse\s+the\s+(?:form|button|link)s?\s+below\s+to\b'
+  - '\bfill\s+(?:in|out)\s+the\s+form\s+below\b'
+  - '\bselamat\s+datang\s+di\s+(?:website|situs|aplikasi|halaman|platform|portal)\s+(?:resmi\s+)?kami\b'
+  - '\bwelcome\s+to\s+our\s+(?:website|site|app|platform|portal|page)\b'
+  - '\bsomething\s+went\s+wrong\b'
+  - '\boops\b'

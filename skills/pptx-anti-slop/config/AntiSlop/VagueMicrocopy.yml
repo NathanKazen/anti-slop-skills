@@ -1,0 +1,17 @@
+# D - Vague microcopy: error messages without cause/recovery, links without destination.
+extends: existence
+message: "Vague microcopy ('%s'). Name the specific cause and recovery action, or link destination."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:telah\s+)?terjadi\s+(?:suatu\s+|sebuah\s+)?kesalahan\b'
+  - '\ban?\s+(?:unknown\s+|unexpected\s+)?error\s+(?:has\s+)?occurred\b'
+  - '\bcoba\s+lagi\s+nanti\b'
+  - '\bcoba\s+beberapa\s+saat\s+lagi\b'
+  - '\bplease\s+try\s+again\s+later\b'
+  - '\b(?:pelajari|baca)\s+(?:lebih\s+lanjut|selengkapnya)\b'
+  - '\binfo\s+lebih\s+lanjut\b'
+  - '\blearn\s+more\b'
+  - '\bread\s+more\b'
+  - '\bmore\s+info\b'

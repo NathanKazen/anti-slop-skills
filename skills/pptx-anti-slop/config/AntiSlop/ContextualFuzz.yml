@@ -1,0 +1,40 @@
+# C3 (contextual) - Buzzwords that often carry zero evidence, though some have
+# valid technical meanings (robust regression, Kerberos realm, state-of-the-art
+# baseline, statistical significance). Warning: replace with measurable evidence,
+# or suppress locally with <!-- vale AntiSlop.ContextualFuzz = NO -->.
+extends: existence
+message: "Often-empty qualifier ('%s'). Replace with measurable evidence, or cite test statistics if technical."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\brobust(?:ness|ly)?\b'
+  - '\bmutakhir\b'
+  - '\bcanggih\b'
+  - '\binovatif\b'
+  - '\binnovative\b'
+  - '\bekosistem\b'
+  - '\becosystems?\b'
+  - '\bleverag(?:e|es|ed|ing)\b'
+  - '\bstreamlin(?:e|es|ed|ing)\b'
+  - '\bstate[-\s]of[-\s]the[-\s]art\b'
+  - '\bpowerful\b'
+  - '\bintuiti(?:f|ve|vely)\b'
+  - '\buser[-\s]friendly\b'
+  - '\bramah\s+pengguna\b'
+  - '\bandal\b'
+  - '\bterpercaya\b'
+  - '\bvital\b'
+  - '\bsecara\s+signifikan\b'
+  - '\bsignificantly\b'
+  - '\bmenyeluruh\b'
+  - '\bsangat\s+penting\b'
+  - '\bluar\s+biasa\b'
+  - '\bkunci\s+(?:sukses|keberhasilan)\b'
+  - '\brealms?\b'
+  - '\bunderscor(?:e|es|ed|ing)\b'
+  - '\bshowcas(?:e|es|ed|ing)\b'
+  - '\bfoster(?:s|ed|ing)?\b'
+  - '\bnuanced\b'
+  - '\bdahsyat\b'
+  - '\bAI[-\s]powered\b'

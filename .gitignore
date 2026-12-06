@@ -1,0 +1,25 @@
+# Packaged binaries (distributed via GitHub Releases, not tracked in Git)
+dist/
+*.skill
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+
+# Node / Build
+node_modules/
+package-lock.json
+
+# Render & scratch artifacts
+render/
+unpacked/
+*.pdf
+!examples/**/*.pdf
+*.log
+.DS_Store
+Thumbs.db

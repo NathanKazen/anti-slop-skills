@@ -1,0 +1,19 @@
+# C1 - False contrast: denying a strawman ("not just X, but Y") to inflate a claim.
+# Genuine factual corrections ("not from the server, but from local cache") stay exempt.
+extends: existence
+message: "False contrast ('%s'). State the claim directly with its mechanism or metrics."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  # Indonesian
+  - '\b(?:bukan|tidak|tak)(?:lah)?\s+(?:hanya|sekadar|sekedar|cuma|semata(?:-mata)?)\b[^.!?;:]{1,160}?\b(?:melainkan|tetapi|tapi|namun|justru)\b'
+  - '\blebih\s+dari\s+(?:sekadar|sekedar|hanya|cuma)\b'
+  - '\bbukan(?:lah)?\s+(?:sekadar|sekedar)\b'
+  - '\bbukan\s+(?:soal|tentang|masalah)\b[^.!?;:]{1,120}?\b(?:melainkan|tetapi|tapi|namun)\s+(?:soal|tentang|masalah)\b'
+  # English
+  - '\bnot\s+(?:just|only|merely|simply)\b[^.!?;:]{1,160}?\bbut(?:\s+also)?\b'
+  - '\bmore\s+than\s+(?:just|merely|simply)\b'
+  - '\b(?:it|this|that)(?:[''’]s|\s+is)\s+not\s+(?:just\s+|only\s+|merely\s+|simply\s+)?(?:about\s+)?[^.!?;:]{1,80}?(?:[,;—–]|\s-)\s*(?:it|this|that)(?:[''’]s|\s+is)\b'
+  - '\b(?:is|are)\s+not\s+(?:just|merely|only)\s+(?:a|an|the|about)\b'
+  - '\b(?:isn[''’]t|aren[''’]t)\s+(?:just|merely|only)\s+(?:a|an|the|about)\b'

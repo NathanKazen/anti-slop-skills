@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Verify shared config and scripts stay synced
+        run: python scripts/sync_shared.py --check
+
+      - name: Run slide title and narrative sentence tests
+        run: |
+          python tests/test_titles.py skills/anti-slop-design-system
+          python tests/test_titles.py skills/pptx-anti-slop
+
+      - name: Run UI auditor and design scaffolder tests
+        run: python tests/test_ui_and_scaffold.py
+
+      - name: Self-audit README and clean examples
+        run: |
+          python skills/anti-slop-design-system/scripts/audit_slides.py --doc README.md
+          python skills/anti-slop-design-system/scripts/audit_ui.py examples/web-unslop/DESIGN.md examples/web-unslop/after.html
+          python skills/pptx-anti-slop/scripts/audit_slides.py examples/pptx-anti-slop/after-antislop.pptx

@@ -1,0 +1,14 @@
+# C4 - Typical AI sentence-initial connectors. Use an explicit logical relation
+# (cause, contrast, condition, sequence) or delete the filler transition.
+extends: existence
+message: "AI-style connector ('%s'). Delete it, or use a connector stating the exact logical relation."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  - '\b(?:notably|importantly|interestingly|crucially|ultimately|essentially|moreover|furthermore|additionally)\s*,'
+  - '\bin\s+essence\s*,'
+  - '\b(?:menariknya|uniknya|intinya|singkatnya)\s*,'
+  - '\b(?:tak|tidak)\s+hanya\s+itu\s*,'
+  - '(?:^|[.!?]\s+)lebih\s+dari\s+itu\s*,'
+  - '\byang\s+(?:lebih\s+)?menarik(?:\s+lagi)?\s*,'

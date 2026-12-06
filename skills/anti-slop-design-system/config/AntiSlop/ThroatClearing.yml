@@ -1,0 +1,39 @@
+# C2 - Throat-clearing openings and meta-commentary.
+# Open directly with a concrete fact, metric, or specific problem.
+extends: existence
+message: "Throat-clearing phrase ('%s'). Delete it and open directly with a fact, metric, or specific problem."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  # Indonesian
+  - '\bdi\s+(?:era|zaman|masa)\s+(?:transformasi\s+digital|digital(?:isasi)?|modern|globalisasi|disrupsi|revolusi\s+industri\s+4\.0|industri\s+4\.0|society\s+5\.0|serba\s+digital|teknologi(?:\s+informasi)?|sekarang\s+ini|kini|informasi)\b'
+  - '\bseiring\s+(?:dengan\s+)?(?:berkembangnya|perkembangan|pesatnya|kemajuan|majunya|bertumbuhnya|pertumbuhan)\b'
+  - '\b(?:penting|perlu)\s+untuk\s+(?:dipahami|diketahui|dicatat|diingat|digarisbawahi|disadari)\s+bahwa\b'
+  - '\bperlu\s+(?:diketahui|dicatat|diingat|digarisbawahi)(?:\s+bahwa)?\b'
+  - '\b(?:tidak|tak)\s+(?:dapat|bisa)\s+dipungkiri(?:\s+bahwa)?\b'
+  - '\b(?:sebagaimana|seperti)\s+(?:yang\s+)?kita\s+(?:ketahui|tahu)(?:\s+bersama)?\b'
+  - '\bdewasa\s+ini\b'
+  - '\bdi\s+zaman\s+(?:sekarang|now)\b'
+  - '\bmari\s+kita\s+(?:selami|jelajahi|bahas|kupas(?:\s+tuntas)?|telusuri|lihat\s+lebih\s+dalam)\b'
+  - '\bdalam\s+(?:artikel|tulisan|modul|video|presentasi|slide)\s+ini,?\s+(?:kita|kami|saya|anda)\s+akan\b'
+  - '\b(?:slide|halaman|grafik|gambar)\s+ini\s+(?:akan\s+)?(?:menjelaskan|membahas|menguraikan|memaparkan|menyajikan)\b'
+  - '\bdalam\s+(?:dunia|era|lanskap)\s+yang\s+(?:terus|semakin|makin|kian)\s+(?:berubah|berkembang|kompetitif|dinamis|terhubung)\b'
+  - '\bpada\s+kesempatan\s+(?:kali\s+)?ini\b'
+  # English
+  - '\bin\s+today[''’]s\s+(?:fast-paced|rapidly\s+(?:evolving|changing)|ever-(?:changing|evolving)|digital|modern|competitive|connected|interconnected)\b'
+  - '\bin\s+(?:the|this|an?)\s+(?:digital|modern|information)\s+(?:age|era|landscape|world)\b'
+  - '\bin\s+an?\s+(?:era|age|world)\s+(?:of|where|defined\s+by)\b'
+  - '\bit(?:[''’]s|\s+is)\s+(?:important|crucial|essential|worth|vital|key)\s+(?:to\s+(?:note|remember|understand|mention|recognize|highlight)|noting|mentioning)\b'
+  - '\bit\s+should\s+be\s+noted\s+that\b'
+  - '\bas\s+(?:technology|the\s+world|the\s+industry|the\s+landscape)\s+(?:continues\s+to\s+)?(?:evolve|evolves|advance|advances|change|changes)\b'
+  - '\blet[''’]s\s+(?:dive|delve|explore|unpack|take\s+a\s+(?:closer|deep(?:er)?)\s+look)\b'
+  - '\bdive\s+(?:deep(?:er)?\s+)?into\b'
+  - '\bwhen\s+it\s+comes\s+to\b'
+  - '\bat\s+the\s+end\s+of\s+the\s+day\b'
+  - '\bneedless\s+to\s+say\b'
+  - '\bimagine\s+a\s+world\s+where\b'
+  - '\bhave\s+you\s+ever\s+wondered\b'
+  - '\bin\s+this\s+(?:article|post|blog\s+post|guide|video|presentation),?\s+(?:we|i|you)\s+(?:will|[''’]ll)\b'
+  - '\blook\s+no\s+further\b'
+  - '\bwhether\s+you[''’]re\s+an?\s+(?:\w+\s+)?(?:beginner|seasoned|expert|developer|student|professional)\b'

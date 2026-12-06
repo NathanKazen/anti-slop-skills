@@ -1,0 +1,8 @@
+# D - Exclamation marks in UI copy and technical docs ("Success!", "+12%!!").
+# Adapted from unslop symptom taxonomy (Damir Sokolovsky, CC BY 4.0).
+extends: existence
+message: "Exclamation mark ('%s'). State results and facts calmly without exclamation marks."
+level: warning
+nonword: true
+tokens:
+  - '[\w%)]+!+'

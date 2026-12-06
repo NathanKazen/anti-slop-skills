@@ -1,0 +1,13 @@
+# D - Greeting headlines in UI ("Welcome back, Alex!").
+# Name the page or time period instead: "November 2026", "My Requests".
+# Adapted from unslop symptom taxonomy (Damir Sokolovsky, CC BY 4.0).
+extends: existence
+message: "Greeting headline ('%s'). Name the page or time period instead (e.g., 'November 2026')."
+level: error
+ignorecase: true
+nonword: true
+tokens:
+  - '\bselamat\s+datang\s+kembali\b'
+  - '\b(?:halo|hai|hi)\s*,?\s+selamat\s+datang\b'
+  - '\bwelcome\s+back\b'
+  - '\b(?:hello|hi|hey)\s*,?\s+welcome\b'

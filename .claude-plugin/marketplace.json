@@ -1,0 +1,30 @@
+{
+  "name": "anti-slop-skills",
+  "owner": {
+    "name": "NathanKazen"
+  },
+  "metadata": {
+    "description": "Deterministic anti-AI-slop design standards, UI/copy/slide linters, WCAG-verified design scaffolding, and visual QA workflows for coding agents.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "anti-slop-design-system",
+      "description": "Cross-domain anti-slop standard (Web, Apps, Presentations, Journal Figures, Docs) with deterministic UI/copy auditors and 8-register DESIGN.md scaffolding.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/anti-slop-design-system"
+      ]
+    },
+    {
+      "name": "pptx-anti-slop",
+      "description": "Anti-AI-slop PowerPoint (.pptx/.potx) skill enforcing 2-6 word headline titles, zero subtitle lines, Okabe-Ito native charts, speaker notes, OOXML XSD checks, and PNG font QA.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/pptx-anti-slop"
+      ]
+    }
+  ]
+}
