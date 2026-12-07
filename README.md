@@ -4,7 +4,7 @@
 
 # anti-slop-skills
 
-**Deterministic anti-AI-slop design rules, WCAG-verified `DESIGN.md` scaffolding, and visual/PPTX QA gates for coding agents.**
+**First bilingual (English + Indonesian EYD V) deterministic anti-AI-slop design & QA suite across 5 mediums.**
 
 [![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-111827?style=flat-square)](https://skills.sh)
 [![GitHub stars](https://img.shields.io/github/stars/NathanKazen/anti-slop-skills?style=flat-square&color=0072B2)](https://github.com/NathanKazen/anti-slop-skills/stargazers)
@@ -12,13 +12,22 @@
 [![Python 3.8+ Stdlib](https://img.shields.io/badge/Python-3.8%2B%20stdlib-067647?style=flat-square)](#dependencies-and-security)
 [![CI](https://img.shields.io/github/actions/workflow/status/NathanKazen/anti-slop-skills/ci.yml?style=flat-square&label=CI%20self-audit)](https://github.com/NathanKazen/anti-slop-skills/actions/workflows/ci.yml)
 
-[Quick Install](#install-in-10-seconds) · [Try in 30 Seconds](#try-it-in-30-seconds) · [Before vs. After](#proof-before-vs-after) · [8 Registers](#eight-curated-registers) · [CLI Reference](#cli-reference)
+[What Is New](#about-key-innovations-and-differentiators) · [Quick Install](#install-in-10-seconds) · [Try in 30 Seconds](#try-it-in-30-seconds) · [Before vs. After](#proof-before-vs-after) · [Bilingual EN + ID](#bilingual-engine-english--indonesian-eyd-v) · [CLI Reference](#cli-reference)
 
 </div>
 
 ---
 
-Prompt-only UI skills fail because coding agents ignore soft style suggestions once tokens pile up. `anti-slop-skills` wires cognitive and editorial research directly into **zero-dependency Python gates** (`audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, OOXML `validate.py`, and `render_slides.py`), blocking purple gradients, retired `Inter` defaults, narrative-sentence slide titles, summary kickers, and unverified contrast ratios before hand-off.
+Most anti-slop agent skills cover a single medium in English and rely on prompt advice that coding agents forget under long contexts. `anti-slop-skills` pairs cognitive and editorial research with **zero-dependency Python gates** (`audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, OOXML `validate.py`, and `render_slides.py`) that enforce visual, structural, and linguistic discipline across **both English and Indonesian (EYD V)**.
+
+## About: Key Innovations and Differentiators
+
+| Innovation | How Other Skills Work | What `anti-slop-skills` Introduces |
+|---|---|---|
+| **Deterministic Code & Deck Gates** | Soft Markdown style prompts that models ignore once context grows | Zero-dependency Python scanners exit `1` on `Inter`/retired defaults, purple gradients, off-4px Tailwind spacing, sentence slide titles, subtitle kickers, orphan metrics, and > 110-word slides |
+| **Native English + Indonesian (EYD V) Engine** | English-only wordlists (`humanizer`, `impeccable`) that miss Indonesian prose and title rules | Single YAML rule source (`config/AntiSlop/*.yml`) shared with Vale 3.x catching EN + ID rhetorical slop, plus automatic **EYD V** title capitalization and Indonesian long-word wrap tests |
+| **5 Mediums Under Strict Domain Boundaries** | Single-domain tools (web CSS only, prose only, or HTML-only slides) | Unifies `Web UI`, `App UX`, `Editable .pptx`, `Journal Figures`, and `Diataxis Docs` on one 7-pillar research core (`00`) without mixing web cards onto paper figures or slides |
+| **Editable `.pptx` + `pdffonts` + WCAG Math** | HTML-only decks that cannot open in PowerPoint, or blind CSS hexes | Builds editable `.pptx` with Okabe-Ito native charts, validates OOXML XSD schemas, flags silent LibreOffice/PowerPoint font substitutions, and computes Light/Dark WCAG ratios mathematically across 8 registers |
 
 <br>
 
@@ -164,15 +173,20 @@ Instead of defaulting to gray templates and `Inter`, `scaffold_design.py` builds
 
 ## Bilingual Engine: English + Indonesian (EYD V)
 
-Every YAML rule in `config/AntiSlop/` checks **both English and Indonesian** slop patterns simultaneously (`FalseContrast`, `ThroatClearing`, `InflatedFuzz`, `ContextualFuzz`, `AIConnectors`, `TripletAdjectives`, `ObviousMicrocopy`, `VagueMicrocopy`, `GreetingHeadline`, `Exclamation`, and `EmDashDensity`).
+Unlike English-only prompt suites, `anti-slop-skills` treats **English and Indonesian as first-class targets** across every layer:
 
-`audit_slides.py` also enforces Indonesian **EYD V** title capitalization on Indonesian slide titles (capitalizing content words while keeping non-initial function words like `di`, `ke`, `dari`, `dan`, `yang`, `untuk` lowercase) while allowing English Title Case or sentence case.
+| Layer | English Behavior | Indonesian Behavior |
+|---|---|---|
+| **Rhetorical & Copy Rules** (`config/AntiSlop/*.yml`) | Flags `In today's fast-paced`, `not just X, but Y`, `seamless`, `supercharge`, `Click here`, `Welcome back!` | Flags `Di era transformasi digital`, `bukan sekadar X melainkan Y`, `komprehensif`, `holistik`, `mulus`, `menyelami`, `Klik di sini` |
+| **Slide Title & Subtitle Gate** (`audit_slides.py`) | Enforces 2-6 word headline phrases; rejects narrative clauses and summary kickers | Adds automatic **EYD V** capitalization checks (keeps non-initial `di`, `ke`, `dari`, `dan`, `yang`, `untuk` lowercase) and Indonesian predicate/clause detection |
+| **Typography & Locale Rules** (`06-typography.md`, `scaffold_design.py`) | Tests `en-US` numerals (`1,200.5`) and tabular column alignment | Tests agglutinative Indonesian words (`pertanggungjawabannya`, `ketidakberhasilan`) at mobile widths and `id-ID` decimal formatting (`1.200,5`) |
 
 <!-- vale off -->
 ```text
 PASS (EYD V):  "Legalitas Hacking di Indonesia" | "Latensi Enkripsi AES-GCM vs. AES-CBC"
 WARN (CASE):   "Legalitas Hacking Di Indonesia" -> lowercase function word 'Di'
 ERR  (CLAUSE): "AES-GCM mengenkripsi 1 MB dalam 38 ms" -> narrative sentence in title slot
+ERR  (ID-SLOP): "Bukan sekadar sistem, melainkan solusi komprehensif di era digital." -> FalseContrast + InflatedFuzz + ThroatClearing
 ```
 <!-- vale on -->
 

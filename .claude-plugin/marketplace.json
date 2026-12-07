@@ -4,7 +4,7 @@
     "name": "NathanKazen"
   },
   "metadata": {
-    "description": "Deterministic anti-AI-slop design standards, UI/copy/slide linters, WCAG-verified design scaffolding, and visual QA workflows for coding agents.",
+    "description": "First bilingual (EN + ID EYD V) deterministic anti-AI-slop suite across 5 mediums: WCAG contrast math, 8-register DESIGN.md scaffolding, OOXML/pdffonts QA, and 11 Vale rules.",
     "version": "1.0.0"
   },
   "plugins": [
