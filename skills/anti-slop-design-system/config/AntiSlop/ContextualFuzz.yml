@@ -38,3 +38,7 @@ tokens:
   - '\bnuanced\b'
   - '\bdahsyat\b'
   - '\bAI[-\s]powered\b'
+  - '\bopen(?:s|ed|ing)?\s+(?:the\s+)?doors?\s+to\b'
+  - '\bmembuka\s+pintu\s+(?:bagi|untuk|menuju)\b'
+  - '\b(?:tidak|tak)\s+(?:bisa|dapat)\s+ditawar(?:\s+lagi)?\b'
+  - '\bserba\s+cepat\b'

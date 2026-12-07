@@ -20,6 +20,8 @@ tokens:
   - '\b(?:slide|halaman|grafik|gambar)\s+ini\s+(?:akan\s+)?(?:menjelaskan|membahas|menguraikan|memaparkan|menyajikan)\b'
   - '\bdalam\s+(?:dunia|era|lanskap)\s+yang\s+(?:terus|semakin|makin|kian)\s+(?:berubah|berkembang|kompetitif|dinamis|terhubung)\b'
   - '\bpada\s+kesempatan\s+(?:kali\s+)?ini\b'
+  - '\b(?:di|dalam)\s+era\s+yang\s+(?:serba|semakin|makin|kian)\b'
+  - '\bdi\s+tengah\s+(?:pesatnya|derasnya|arus|gempuran|maraknya)\b'
   # English
   - '\bin\s+today[''’]s\s+(?:fast-paced|rapidly\s+(?:evolving|changing)|ever-(?:changing|evolving)|digital|modern|competitive|connected|interconnected)\b'
   - '\bin\s+(?:the|this|an?)\s+(?:digital|modern|information)\s+(?:age|era|landscape|world)\b'

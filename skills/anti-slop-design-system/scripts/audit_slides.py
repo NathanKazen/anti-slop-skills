@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_RULES_DIR = SKILL_DIR / "config" / "AntiSlop"
 STYLE_NAME = "AntiSlop"
@@ -81,6 +81,24 @@ class Finding:
     def to_dict(self) -> dict:
         return {"severity": self.severity, "code": self.code, "message": self.message,
                 "slide": self.slide, "line": self.line, "part": self.part}
+
+
+def _gh_escape(text: str, prop: bool = False) -> str:
+    out = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    if prop:
+        out = out.replace(":", "%3A").replace(",", "%2C")
+    return out
+
+
+def github_annotation(path: str, f: Finding) -> str:
+    """Format a finding as a GitHub Actions workflow command (shows inline on pull requests)."""
+    level = {"ERROR": "error", "WARNING": "warning"}.get(f.severity, "notice")
+    props = ["file=%s" % _gh_escape(str(path).replace("\\", "/"), True)]
+    if f.line:
+        props.append("line=%d" % f.line)
+    props.append("title=%s" % _gh_escape(f.code, True))
+    where = " (slide %d)" % f.slide if f.slide is not None else ""
+    return "::%s %s::%s%s" % (level, ",".join(props), _gh_escape(f.message), where)
 
 
 # ---------------------------------------------------------------------------
@@ -202,7 +220,7 @@ def _load_yaml(path: Path) -> dict:
             try:
                 data = yaml.safe_load(text)
             except Exception as exc:  # pragma: no cover - pesan dari PyYAML
-                raise RuleError("%s: YAML tidak valid (%s)" % (path.name, exc))
+                raise RuleError("%s: YAML tidak valid (%s)" % (path.name, exc)) from exc
             if not isinstance(data, dict):
                 raise RuleError("%s: isi bukan mapping" % path.name)
             return data
@@ -255,7 +273,7 @@ def load_rules(rules_dir: Path) -> Tuple[List[Rule], List[str]]:
             else:
                 notes.append("%s: type '%s' skipped (only existence, occurrence, substitution supported)" % (name, kind))
         except re.error as exc:
-            raise RuleError("%s: invalid regex (%s)" % (path.name, exc))
+            raise RuleError("%s: invalid regex (%s)" % (path.name, exc)) from exc
     return rules, notes
 
 
@@ -536,9 +554,10 @@ EN_TITLE_FUNCTION = {"a", "an", "the", "and", "or", "nor", "but", "of", "in", "o
                      "al"}
 TITLE_FUNCTION = ID_TITLE_FUNCTION | EN_TITLE_FUNCTION
 # Kata tugas pendek yang wajib kecil bila tidak di awal judul.
-TITLE_MUST_LOWER = {"di", "ke", "dari", "dan", "yang", "untuk", "pada", "dengan", "atau", "dalam", "oleh",
-                    "bagi", "serta", "a", "an", "the", "and", "or", "of", "in", "on", "at", "to", "for", "by",
-                    "vs"}
+# EYD V (Huruf Kapital, rule 21): every non-initial kata tugas stays lowercase in a title.
+# Demonstratives (ini, itu) stay optional because they often head a noun phrase.
+TITLE_MUST_LOWER = (ID_TITLE_FUNCTION - {"ini", "itu"}) | {"a", "an", "the", "and", "or", "of", "in", "on", "at",
+                                                           "to", "for", "by", "vs"}
 UNIT_TOKENS = {"ms", "us", "ns", "s", "kb", "mb", "gb", "tb", "kib", "mib", "gib", "kbps", "mbps", "gbps",
                "hz", "khz", "mhz", "ghz", "px", "pt", "db", "x", "n", "p", "e", "g", "i"}
 # Nama bagian yang tidak menyebut isi slide. Tempatnya di overline atau slide pembatas.
@@ -721,6 +740,65 @@ def title_case_issues(title: str) -> Tuple[List[str], List[str]]:
     return lower, cap
 
 
+# EYD V, Penulisan Kata, Kata Turunan 1b-1d: a bound form is written attached to its base
+# (antarlembaga, pascainsiden, nonaktif); a hyphen is used only before a capitalized base or an
+# italic foreign word (non-ASN, pasca-Orde Baru, multi-*platform*).
+EYD_BOUND = ("antar", "pasca", "pra", "swa", "tuna", "purna", "semi", "multi", "non", "sub", "anti", "inter",
+             "intra", "infra", "ultra", "kontra", "dwi", "eka", "trans", "super")
+EYD_BOUND_RE = re.compile(r"\b(" + "|".join(EYD_BOUND) + r")[\s-]([a-z]{3,})\b")
+EYD_BOUND_SKIP = {"anti": {"terhadap", "pada", "dengan", "sekali"}, "antar": {"jemput", "barang", "makanan", "paket"},
+                  "super": {"sekali"}, "non": {"stop"}, "eka": set(), "trans": set()}
+EYD_EN_HINT_RE = re.compile(r"(?:tion|sion|ing|ity|ness|ment|ed|ware|side|core|base|user|cloud|layer|line|"
+                            r"thread|tenant|factor|modal|class|stage|step|level|hop|head|task|touch|site|party)$")
+EYD_PREP_RE = re.compile(
+    r"\b(di)(mana|sini|sana|situ|atas|bawah|dalam|luar|samping|belakang|depan|antara|sekitar|tengah|seluruh)(nya)?\b"
+    r"|\b(ke)(mana|sini|sana|situ|atas|bawah|dalam|samping|belakang|depan|tengah)(nya)?\b", re.I)
+EYD_DI_VERB_RE = re.compile(
+    r"\bdi\s+(lakukan|gunakan|berikan|terapkan|implementasikan|jalankan|tampilkan|tambahkan|kirimkan|sampaikan|"
+    r"jelaskan|dapatkan|butuhkan|perlukan|harapkan|kembangkan|hasilkan|rekomendasikan|sarankan|tentukan|tetapkan|"
+    r"sebutkan|tuliskan|laksanakan|selesaikan|ajukan|lampirkan|pastikan|aktifkan|nonaktifkan|konfigurasikan|buat|"
+    r"tulis|baca|kirim|ambil|pakai|lihat|temukan|cek|periksa|unduh|unggah|simpan|hapus|ubah|isi|klik|pilih|"
+    r"instal|pasang)\b", re.I)
+EYD_RP_RE = re.compile(r"\bRp(?:\.\s?|\s+)(\d[\d.,]*)")
+EYD_PERCENT_RE = re.compile(r"(?<![\d.,])(\d[\d.,]*)\s+%")
+
+
+def eyd_prose_issues(text: str) -> List[Tuple[str, str]]:
+    """EYD V spelling slips in Indonesian prose: (matched text, correction hint)."""
+    out: List[Tuple[str, str]] = []
+    for m in EYD_PREP_RE.finditer(text):
+        prep = m.group(1) or m.group(4)
+        rest = (m.group(2) or m.group(5)) + (m.group(3) or m.group(6) or "")
+        out.append((m.group(0), "kata depan ditulis terpisah: '%s %s'" % (prep, rest)))
+    for m in EYD_DI_VERB_RE.finditer(text):
+        out.append((m.group(0), "awalan di- ditulis serangkai: 'di%s'" % m.group(1)))
+    for m in EYD_BOUND_RE.finditer(text):
+        bound, base = m.group(1).lower(), m.group(2)
+        if base in EYD_BOUND_SKIP.get(bound, set()) or EYD_EN_HINT_RE.search(base) or base in EN_LEMMAS:
+            continue
+        out.append((m.group(0), "bentuk terikat ditulis serangkai: '%s%s'" % (bound, base)))
+    for m in EYD_RP_RE.finditer(text):
+        out.append((m.group(0), "lambang mata uang tanpa titik dan spasi: 'Rp%s'" % m.group(1).rstrip(".,")))
+    for m in EYD_PERCENT_RE.finditer(text):
+        out.append((m.group(0), "lambang persen ditulis rapat dengan angka: '%s%%'" % m.group(1)))
+    return out
+
+
+def eyd_title_issues(title: str) -> List[str]:
+    """EYD V title slips beyond capitalization: full reduplication and hyphenated bound forms."""
+    out: List[str] = []
+    for raw in title.split():
+        w = raw.strip(TITLE_STRIP)
+        parts = w.split("-")
+        if len(parts) == 2 and parts[0] and parts[1]:
+            a, b = parts
+            if a.lower() == b.lower() and a[0].isupper() and b[0].islower():
+                out.append("capitalize both parts of a full reduplication: '%s-%s'" % (a, b[0].upper() + b[1:]))
+            elif a.lower() in EYD_BOUND and b[0].isupper() and b[1:].islower() and not any(ch.isdigit() for ch in b):
+                out.append("write bound form attached unless '%s' is a proper noun: '%s%s'" % (b, a, b.lower()))
+    return out
+
+
 def _title_lang(title: str) -> str:
     """Bahasa judul untuk cek kapital. Judul bahasa Inggris boleh Title Case atau sentence case."""
     tokens = TITLE_LETTER_RE.findall(title)
@@ -737,12 +815,50 @@ def _generic_title(title: str) -> bool:
         or nt.replace("&", "and").replace("  ", " ") in GENERIC_TITLES
 
 
-def assess_title(title: str) -> List[Tuple[str, str, str]]:
+INTERROGATIVES = {
+    "how", "why", "what", "which", "when", "where", "who", "whom", "whose", "can", "could", "does", "do",
+    "did", "is", "are", "was", "were", "will", "would", "should", "shall", "might", "has", "have",
+    "apa", "apakah", "mengapa", "kenapa", "bagaimana", "bagaimanakah", "siapa", "siapakah", "kapan",
+    "kapankah", "berapa", "berapakah", "manakah", "bisakah", "dapatkah", "mampukah", "perlukah", "adakah",
+}
+
+
+def _interrogative_title(title: str) -> bool:
+    """A question title whose '?' was dropped: 'How Much Data Do We Need', 'RQ1: How Does Recall Vary'.
+
+    The title (or one of its colon segments) opens with an interrogative word, optionally after a short
+    label such as 'RQ1' or 'Q2'. Titles ending with '.' or '!' are never questions.
+    """
+    if title.rstrip().endswith((".", "!")):
+        return False
+    for seg in _title_segments(title):
+        toks = [w.strip(TITLE_STRIP) for w in seg.split()]
+        toks = [w for w in toks if w]
+        if not toks:
+            continue
+        first = toks[0].lower()
+        if first in INTERROGATIVES or (first == "di" and len(toks) > 1 and toks[1].lower() == "mana"):
+            return True
+        label = any(ch.isdigit() for ch in toks[0]) or (toks[0].isupper() and len(toks[0]) <= 5)
+        if label and len(toks) > 1 and toks[1].lower() in INTERROGATIVES:
+            return True
+    return False
+
+
+ASSERTION_MAX_WORDS = 15
+ASSERTION_HARD_WORDS = 20
+
+
+def assess_title(title: str, style: str = "phrase") -> List[Tuple[str, str, str]]:
     """Assess one core slide title. Returns a list of (severity, code, message).
 
-    Slide titles are 2-6 word headline phrases naming the slide content ('Encryption Latency: AES-GCM vs. AES-CBC'),
-    not narrative sentences. Explanations belong in content blocks, visual annotations, and speaker notes.
+    style="phrase" (default): titles are 2-6 word headline phrases naming the slide content
+    ('Encryption Latency: AES-GCM vs. AES-CBC'), not narrative sentences.
+    style="assertion": assertion-evidence titles (Alley & Neeley, 2005) are full-sentence claims of at
+    most two lines; phrase titles get TITLE-ASSERTION instead.
     """
+    if style == "assertion":
+        return _assess_assertion_title(title)
     out: List[Tuple[str, str, str]] = []
     t = title.strip()
     n_words = word_count(t)
@@ -760,7 +876,7 @@ def assess_title(title: str) -> List[Tuple[str, str, str]]:
         out.append(("WARNING", "TITLE-VAGUE", 'Title "%s" opens with a vague teaser. Open with the concrete object: '
                     "'AES-256 Encryption for Medical Records', not 'Exploring the World of Encryption'."
                     % shorten(t, 60)))
-    question = t.endswith("?")
+    question = t.endswith("?") or _interrogative_title(t)
     sentence = False
     if not question:
         sig = title_clause_signals(t)
@@ -798,14 +914,48 @@ def assess_title(title: str) -> List[Tuple[str, str, str]]:
         out.append(("WARNING", "TITLE-CASE", "Title is ALL CAPS. Use title case (EYD V for Indonesian); all-caps reads as shouting."))
     elif n_words >= 2 and _title_lang(t) != "en":
         low_words, cap_words = title_case_issues(t)
-        if low_words or cap_words:
+        extra = eyd_title_issues(t)
+        if low_words or cap_words or extra:
             parts = []
             if low_words:
                 parts.append("capitalize: %s" % ", ".join(low_words[:5]))
             if cap_words:
                 parts.append("lowercase function words: %s" % ", ".join(cap_words[:5]))
+            parts += extra[:3]
             out.append(("WARNING", "TITLE-CASE", "Indonesian title casing violates EYD V (capitalize content words; "
                         "keep non-initial function words like di, ke, dari, dan, yang, untuk lowercase); %s." % "; ".join(parts)))
+    return out
+
+
+def _assess_assertion_title(title: str) -> List[Tuple[str, str, str]]:
+    """Assertion-evidence mode: the title states the slide's claim as one sentence of at most two lines."""
+    out: List[Tuple[str, str, str]] = []
+    t = title.strip()
+    n_words = word_count(t)
+    if META_TITLE_RE.search(t):
+        out.append(("ERROR", "TITLE-META", 'Title "%s" talks about the slide rather than its content. State the '
+                    "slide's claim, e.g. 'AES-GCM encrypts 1 MB 2.7x faster than AES-CBC on ESP32'." % shorten(t, 60)))
+        return out
+    question = t.endswith("?") or _interrogative_title(t)
+    sig = title_clause_signals(t)
+    is_sentence = bool(sig["lower"] or sig["cap"] or sig["conn"] or sig["rel"] or sig["weak"]) \
+        or t.endswith((".", "!"))
+    if not question and not is_sentence and not _generic_title(t):
+        out.append(("WARNING", "TITLE-ASSERTION", 'Title "%s" is a phrase. Assertion-evidence style states the claim '
+                    "as a sentence (Alley & Neeley, 2005), e.g. 'Caching reduces p95 latency from 210 ms to 80 ms'."
+                    % shorten(t, 60)))
+    if n_words > ASSERTION_HARD_WORDS:
+        out.append(("ERROR", "TITLE-LONG", "Assertion title is %d words. Keep it to two lines (<= %d words)."
+                    % (n_words, ASSERTION_MAX_WORDS)))
+    elif n_words > ASSERTION_MAX_WORDS:
+        out.append(("WARNING", "TITLE-LONG", "Assertion title is %d words and may run past two lines. Tighten to "
+                    "<= %d words." % (n_words, ASSERTION_MAX_WORDS)))
+    if _generic_title(t):
+        out.append(("WARNING", "TITLE-GENERIC", 'Title "%s" is only a section label. State the slide\'s claim.'
+                    % shorten(t, 40)))
+    letters = re.sub(r"[^A-Za-z\u00c0-\u024f]", "", t)
+    if n_words >= 3 and letters and letters.isupper():
+        out.append(("WARNING", "TITLE-CASE", "Title is ALL CAPS. Use sentence case for assertion titles."))
     return out
 
 
@@ -1309,7 +1459,7 @@ class PptxPackage:
         try:
             self.zip = zipfile.ZipFile(str(path))
         except zipfile.BadZipFile:
-            raise AuditInputError("%s bukan file .pptx yang valid (zip rusak)" % path.name)
+            raise AuditInputError("%s bukan file .pptx yang valid (zip rusak)" % path.name) from None
         self.names = set(self.zip.namelist())
 
     def xml(self, part: str) -> ET.Element:
@@ -1320,7 +1470,7 @@ class PptxPackage:
         try:
             return ET.fromstring(self.zip.read(part))
         except ET.ParseError as exc:
-            raise AuditInputError("XML rusak di %s (%s)" % (part, exc))
+            raise AuditInputError("XML rusak di %s (%s)" % (part, exc)) from exc
 
     def rels(self, part: str) -> Dict[str, Tuple[str, str]]:
         folder, base = posixpath.split(part)
@@ -1791,6 +1941,7 @@ class Options:
     hard_words: int = 150
     wpm: int = 130
     phrases: bool = True
+    title_style: str = "phrase"
 
 
 def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tuple[List[Finding], dict]:
@@ -1806,6 +1957,7 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
                                      disabled=s.title_disabled)
             for p in s.paras + s.labels:
                 findings += scan_phrases(p.text, rules, "body", slide=s.index, off=p.off, disabled=p.disabled)
+                findings += eyd_findings(p.text, "body", slide=s.index, off=p.off, disabled=p.disabled)
             for rows, cols, cells in s.tables:
                 findings += scan_phrases(" | ".join(cells), rules, "table", slide=s.index)
             for p in s.notes:
@@ -1824,7 +1976,7 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
                                     "phrase naming the slide content, or mark <!-- audit: skip --> if image-only.",
                                     s.index, None, "title"))
         elif not s.markers & {"title-ok", "assertion-ok"}:
-            for sev, code, msg in assess_title(s.title):
+            for sev, code, msg in assess_title(s.title, opts.title_style):
                 findings.append(Finding(sev, code, msg, s.index, None, "title"))
 
         # Subtitle line between title and content
@@ -1936,6 +2088,34 @@ VAGUE_HEADING_RE = re.compile(
     r"introducing|welcome|everything\s+you\s+need)\b", re.I)
 
 
+EYD_RULE = "AntiSlop.EYD"
+EVIDENCE_RULES = ("AntiSlop.ExcessVocabulary", "AntiSlop.ContextualFuzz", "AntiSlop.InflatedFuzz")
+
+
+def eyd_findings(text: str, part: str, slide: Optional[int] = None, line: Optional[int] = None,
+                 off: bool = False, disabled: FrozenSet[str] = frozenset()) -> List[Finding]:
+    """EYD V spelling checks for Indonesian text only (silence with <!-- vale AntiSlop.EYD = NO -->)."""
+    if off or not text.strip() or any(d in ("AntiSlop", EYD_RULE) for d in disabled):
+        return []
+    if _lang_of(TITLE_LETTER_RE.findall(text)) != "id":
+        return []
+    return [Finding("WARNING", "EYD", "EYD V: '%s' -> %s." % (hit, hint), slide, line, part)
+            for hit, hint in eyd_prose_issues(text)]
+
+
+def evidence_thin(raw: str, text: str, hits: Sequence[Finding]) -> bool:
+    """INFO signal: a paragraph that evaluates (hype or overused words) but carries no checkable fact."""
+    if word_count(text) < 25 or "`" in raw or re.search(r"\d", text):
+        return False
+    if not any(f.message.startswith(EVIDENCE_RULES) for f in hits):
+        return False
+    for sent in split_sentences(text):
+        toks = TITLE_LETTER_RE.findall(sent)
+        if any(w[0].isupper() for w in toks[1:]) or any(len(w) >= 2 and w.isupper() for w in toks):
+            return False
+    return True
+
+
 def audit_doc(text: str, rules: Sequence[Rule], opts: Options) -> Tuple[List[Finding], dict]:
     lines = text.splitlines()
     rest, offset, _ = strip_front_matter(lines)
@@ -1983,6 +2163,8 @@ def audit_doc(text: str, rules: Sequence[Rule], opts: Options) -> Tuple[List[Fin
                 if opts.phrases:
                     findings += scan_phrases(clean_inline(raw, keep_code=False), rules, "list", line=ln,
                                              off=b.off, disabled=b.disabled)
+                findings += eyd_findings(clean_inline(raw, keep_code=False), "list", line=ln, off=b.off,
+                                         disabled=b.disabled)
                 if BOLD_LEAD_RE.match(raw):
                     run += 1
                     run_start = run_start or ln
@@ -2010,11 +2192,19 @@ def audit_doc(text: str, rules: Sequence[Rule], opts: Options) -> Tuple[List[Fin
         if not txt:
             continue
         total_words += word_count(txt)
+        para_hits: List[Finding] = []
         if opts.phrases:
-            findings += scan_phrases(clean_inline(raw, keep_code=False), rules, "para", line=b.start,
+            para_hits = scan_phrases(clean_inline(raw, keep_code=False), rules, "para", line=b.start,
                                      off=b.off, disabled=b.disabled)
+            findings += para_hits
+        findings += eyd_findings(clean_inline(raw, keep_code=False), "para", line=b.start, off=b.off,
+                                 disabled=b.disabled)
         if b.off:
             continue
+        if evidence_thin(raw, txt, para_hits):
+            findings.append(Finding("INFO", "EVIDENCE-THIN", "Paragraph has evaluative words but no number, name, "
+                                    "unit, or code. Add the fact that makes the claim checkable, or cut it.",
+                                    None, b.start, "para"))
         sents = [s for s in split_sentences(txt) if word_count(s) >= 3]
         if sents and (len(sents) >= 2 or word_count(txt) >= 15):
             para_sentence_counts.append(len(sents))
@@ -2160,7 +2350,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--wpm", type=int, default=130, help="speaking rate for duration estimate (default 130)")
     ap.add_argument("--no-phrases", action="store_true", help="skip phrase scanning (e.g., Vale already ran)")
     ap.add_argument("--strict", action="store_true", help="fail gate on WARNING as well")
-    ap.add_argument("--json", action="store_true", help="JSON output")
+    ap.add_argument("--title-style", choices=("phrase", "assertion"), default="phrase",
+                    help="phrase (default): 2-6 word headline titles; assertion: sentence titles (Alley & Neeley)")
+    ap.add_argument("--format", choices=("text", "json", "github"), default="text",
+                    help="output format; github prints workflow annotations for pull requests")
+    ap.add_argument("--json", action="store_true", help="same as --format json")
     ap.add_argument("--list-rules", action="store_true", help="list loaded rules and exit")
     ap.add_argument("--version", action="version", version="%(prog)s " + VERSION)
     return ap
@@ -2190,7 +2384,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("audit_slides: provide at least one file or folder", file=sys.stderr)
         return 2
     opts = Options(max_words=args.max_words, hard_words=args.hard_words, wpm=max(1, args.wpm),
-                   phrases=not args.no_phrases)
+                   phrases=not args.no_phrases, title_style=args.title_style)
+    fmt = "json" if args.json else args.format
     results: List[dict] = []
     errors: List[str] = []
     for path in collect_paths(args.paths, mode):
@@ -2202,7 +2397,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("audit_slides: %s" % e, file=sys.stderr)
     if not results:
         return 2
-    if args.json:
+    if fmt == "github":
+        totals = Counter(f.severity for r in results for f in r["findings"])
+        for r in results:
+            for f in sorted(r["findings"], key=_sort_key):
+                print(github_annotation(r["file"], f))
+        failed = totals["ERROR"] > 0 or (args.strict and totals["WARNING"] > 0)
+        print("Summary: %d error, %d warning, %d info. Gate: %s" % (
+            totals["ERROR"], totals["WARNING"], totals["INFO"], "FAILED" if failed else "PASSED"))
+    elif fmt == "json":
         totals = Counter(f.severity for r in results for f in r["findings"])
         payload = {
             "version": VERSION,

@@ -17,7 +17,7 @@ Read after `00` for artifacts consumed in a browser as standalone sites or dashb
 
 ## 1. Web Execution Sequence
 
-1. Write the Stage 1 frame (`SKILL.md`). For landing pages, express `STRUCTURE` as the visitor's decision questions: *What is it? Who is it for? What proves it? What does it cost? What is the first step?*
+1. Write the Stage 1 frame (`SKILL.md`). For multi-page sites and portals, define each page's single primary goal and required elements first (§4.0). For landing pages, express `STRUCTURE` as the visitor's decision questions: *What is it? Who is it for? What proves it? What does it cost? What is the first step?*
 2. Check for `DESIGN.md` at project root. If missing, scaffold one from a register (`python "$SKILL_DIR/scripts/scaffold_design.py" --register <name> --product "<Name>" --out DESIGN.md`) or build from §2 with WCAG-verified brand colors.
 3. Draft UI copy in `copy.md` and run `audit_slides.py --doc copy.md`.
 4. Build components reading tokens exclusively from `DESIGN.md` (CSS variables, Tailwind theme tokens).
@@ -38,6 +38,7 @@ Use `scripts/scaffold_design.py` to generate a register-tuned, mathematically ve
 - Product: <one sentence: what it does and for whom>
 - Character: <2-3 concrete words; never clean/modern/sleek/minimal/premium> · World: <material or setting origin> (`07` §3)
 - Moment: <1-2 areas carrying color/detail richness> · Signature: <1 consistent product detail>
+- Page scope: <1 primary goal per non-overview page; keep only components required for that goal (overview dashboard excepted)>
 - Primary visitor task: <verb + object>
 - Viewing context: <office desktop | field phone | meeting projector>
 - Language & numbers: <en-US: 1,200.5 | id-ID: 1.200,5>
@@ -107,6 +108,19 @@ Use available companion tools cleanly and fall back to local web standards if ab
 | Browser Verification | `playwright` MCP | `npx playwright screenshot` (§8) |
 
 ## 4. Page Patterns
+
+### 4.0 Single-Purpose Page Budget (Required Before Layout)
+
+Before selecting layout blocks, write one primary objective for each page stating what the visitor or participant needs to accomplish or learn there. Only an initial overview dashboard may combine KPI summaries, status feeds, and entry points across modules because cross-module orientation is its job. Every sub-page keeps strictly one point and an element budget containing only components required to fulfill that point, cutting extras under the Deletion test (`00` §1.1).
+
+For instance, a slide/PPT delivery page aims solely to teach that deck clearly. Render only the slide viewer, explanation text, and unit navigation, while moving streak widgets, unrelated KPI tiles, or promo cards back to the overview dashboard.
+
+| Page Type | Single Primary Objective | Keep (Required Only) | Cut / Move Elsewhere |
+|---|---|---|---|
+| **Overview Dashboard** (exception) | Orient user across active workspaces and exceptions | Top KPIs (with comparators), active work queue, primary navigation | Full lesson prose, deep configuration forms |
+| **Slide / PPT Material Page** | Deliver lesson slides and explanation clearly | Slide/deck viewer, concise explanation or notes, prev/next navigation | Secondary analytics cards, social widgets, unrelated sidebars |
+| **Report / Evaluation View** | Communicate verified findings and next fix | Structured result summary, itemized defects/evidence, download/export action | Marketing copy, decorative badges, unrelated module links |
+| **Settings / Form Page** | Complete and validate one configuration group | Labeled inputs, inline helper/error state, primary save action | Summary charts, announcement banners |
 
 ### 4.1 Landing Pages & Product Sites
 
@@ -192,6 +206,7 @@ Run this automated overflow probe inside Playwright `evaluate` or DevTools Conso
 
 Checklist:
 - [ ] `DESIGN.md` exists and passes `audit_ui.py` (0 errors, verified contrast).
+- [ ] Every non-overview page declares one primary goal and renders only elements required for that goal (§4.0).
 - [ ] Hero displays real product preview rather than 3 generic claim cards.
 - [ ] Headings are front-loaded and read as a clean outline.
 - [ ] No card-itis; no nested cards; counts match data.

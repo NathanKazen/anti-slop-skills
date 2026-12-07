@@ -47,7 +47,7 @@ Backup appendix slides after the closing slide do not count against the talk bud
 
 Titles name what the slide contains, like book chapter titles. Explanatory prose belongs inside labeled content blocks, chart annotations, and speaker notes, not in the slide title or in a summary subtitle line.
 
-Across 1,869 ACL research slides in the SciDuet corpus, median title length is 3 words and 93% are <= 6 words (only 3.5% are full sentences).
+Human presenters write short titles: across all 1,869 slides in the ACL SciDuet train split, the median title is 3 words and 93% are <= 6 words. In a seeded 300-title sample labeled by hand, 2.7% are full sentences (95% CI 1.4-5.2%); see `bench/RESULTS.md` in the repository.
 
 1. **Core title = 2-6 word headline phrase** (max 8 words / ~60 chars, single line, no ending period): `Three Audit Reference Documents` or `Encryption Latency: AES-GCM vs. AES-CBC`. Never a narrative sentence and never a bare section label (`Results`, `Perencanaan`).
 2. **Capitalization (EYD V & English):**
@@ -61,7 +61,7 @@ Across 1,869 ACL research slides in the SciDuet corpus, median title length is 3
 
 Structural slides (cover, agenda, section dividers, thank-you/Q&A, references, appendix) are automatically exempted by `audit_slides.py`.
 
-*Research note:* While Alley & Neeley (2005) and Garner & Alley (2013) advocate full-sentence assertion titles, this skill retains their visual-evidence half while keeping compact 2-6 word phrase titles verified in human-authored decks (§10) and SciDuet.
+*Research note:* Alley & Neeley (2005) and Garner & Alley (2013) recommend full-sentence assertion titles. This skill keeps their visual-evidence body and departs from their title format as a stated house style: phrase titles match the human reference deck (§10) and the SciDuet convention above, which describes what presenters write, not what audiences learn best from. For talks that follow the assertion-evidence method, run `audit_slides.py --title-style assertion`, which accepts sentence titles up to two lines and flags phrase titles instead.
 
 ## 3. Title Conversion Examples
 

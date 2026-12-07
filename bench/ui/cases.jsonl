@@ -1,0 +1,76 @@
+{"id": "grad-hex-css", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(135deg, #8b5cf6, #ec4899); }"}
+{"id": "grad-multiline-css", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero {\n  background: linear-gradient(\n    135deg,\n    #a78bfa 0%,\n    #f472b6 100%\n  );\n}"}
+{"id": "grad-hsl-space", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(135deg, hsl(270 80% 60%), hsl(320 80% 60%)); }"}
+{"id": "grad-hsla-comma", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(135deg, hsla(265, 89%, 66%, 1), hsla(330, 81%, 60%, 1)); }"}
+{"id": "grad-oklch", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(135deg, oklch(0.6 0.25 295), oklch(0.65 0.25 350)); }"}
+{"id": "grad-named", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(to right, blueviolet, hotpink); }"}
+{"id": "grad-css-vars", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ":root { --a: #7c3aed; --b: #db2777; }\n.x { background: linear-gradient(90deg, var(--a), var(--b)); }"}
+{"id": "grad-tw-classes", "ext": ".html", "expect": ["UI-GRADIENT-SLOP"], "snippet": "<div class=\"bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500\"></div>"}
+{"id": "grad-tw4-linear", "ext": ".html", "expect": ["UI-GRADIENT-SLOP"], "snippet": "<div class=\"bg-linear-to-r from-violet-600 to-fuchsia-600\"></div>"}
+{"id": "grad-tw-arbitrary-radial", "ext": ".html", "expect": ["UI-GRADIENT-SLOP"], "snippet": "<div class=\"bg-[radial-gradient(circle_at_top,rgba(168,85,247,0.5),transparent_60%)]\"></div>"}
+{"id": "grad-jsx-inline", "ext": ".tsx", "expect": ["UI-GRADIENT-SLOP"], "snippet": "export const Hero = () => <div style={{ background: 'linear-gradient(90deg, #6366f1, #a855f7)' }} />;"}
+{"id": "grad-dart-colors", "ext": ".dart", "expect": ["UI-GRADIENT-SLOP"], "snippet": "final d = BoxDecoration(gradient: LinearGradient(colors: [Colors.deepPurple, Colors.pinkAccent]));"}
+{"id": "grad-dart-radial-blob", "ext": ".dart", "expect": ["UI-GRADIENT-SLOP"], "snippet": "final d = BoxDecoration(gradient: RadialGradient(colors: [Color(0xCC9333EA), Color(0x009333EA)]));"}
+{"id": "grad-neon-pair", "ext": ".css", "expect": ["UI-GRADIENT-SLOP"], "snippet": ".hero { background: linear-gradient(90deg, #00f0ff, #ff00e5); }"}
+{"id": "grad-scss-multiline", "ext": ".scss", "expect": ["UI-GRADIENT-SLOP"], "snippet": "$x: 1;\n.banner {\n  background-image: radial-gradient(\n    60% 50% at 50% 0%,\n    rgba(217, 70, 239, 0.45),\n    transparent 70%\n  );\n}"}
+{"id": "solid-tw-default-hex", "ext": ".css", "expect": ["UI-DEFAULT-ACCENT"], "snippet": ".btn { background: #6366f1; color: #fff; }"}
+{"id": "solid-dark-purple-border", "ext": ".css", "expect": [], "snippet": ".card { border: 1px solid #0d0828; }"}
+{"id": "grad-neutral", "ext": ".css", "expect": [], "snippet": ".hero { background: linear-gradient(180deg, #ffffff, #f3f4f6); }"}
+{"id": "grad-blue-cyan", "ext": ".css", "expect": [], "snippet": ".hero { background: linear-gradient(90deg, #2563eb, #06b6d4); }"}
+{"id": "grad-image-scrim", "ext": ".css", "expect": [], "snippet": ".cover::after { background: linear-gradient(to top, rgba(0,0,0,0.6), transparent); }"}
+{"id": "grad-tw-warm", "ext": ".html", "expect": [], "snippet": "<div class=\"bg-gradient-to-r from-amber-500 to-orange-600\"></div>"}
+{"id": "solid-brand-declared", "ext": ".css", "expect": [], "snippet": ":root { --brand: #7c3aed; }\n.btn { background: var(--brand); }"}
+{"id": "grad-dart-neutral", "ext": ".dart", "expect": [], "snippet": "final d = BoxDecoration(gradient: LinearGradient(colors: [Colors.blueGrey, Colors.grey]));"}
+{"id": "grad-single-hue-fade", "ext": ".css", "expect": [], "snippet": ".band { background: linear-gradient(#7c3aed, transparent); }"}
+{"id": "grad-tw-slate", "ext": ".html", "expect": [], "snippet": "<div class=\"bg-gradient-to-b from-slate-900 to-slate-800\"></div>"}
+{"id": "glow-css-rgba", "ext": ".css", "expect": ["UI-GLOW-SLOP"], "snippet": ".btn { box-shadow: 0 0 40px rgba(168, 85, 247, 0.6); }"}
+{"id": "glow-jsx-hex", "ext": ".tsx", "expect": ["UI-GLOW-SLOP"], "snippet": "const s = { boxShadow: '0 0 32px #a855f7' };"}
+{"id": "glow-tw-arbitrary", "ext": ".html", "expect": ["UI-GLOW-SLOP"], "snippet": "<span class=\"shadow-[0_0_24px_rgba(139,92,246,0.5)]\"></span>"}
+{"id": "glow-tw-colored", "ext": ".html", "expect": ["UI-GLOW-SLOP"], "snippet": "<button class=\"shadow-lg shadow-fuchsia-500/50\"></button>"}
+{"id": "glow-dart", "ext": ".dart", "expect": ["UI-GLOW-SLOP"], "snippet": "final b = BoxShadow(color: Colors.purple.withOpacity(0.6), blurRadius: 24);"}
+{"id": "glow-css-multiline", "ext": ".css", "expect": ["UI-GLOW-SLOP"], "snippet": ".card {\n  box-shadow:\n    0 1px 2px rgba(0, 0, 0, 0.1),\n    0 0 48px rgba(236, 72, 153, 0.5);\n}"}
+{"id": "glow-drop-shadow", "ext": ".css", "expect": ["UI-GLOW-SLOP"], "snippet": ".logo { filter: drop-shadow(0 0 12px #ec4899); }"}
+{"id": "shadow-focus-ring", "ext": ".css", "expect": [], "snippet": ".input:focus { box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); }"}
+{"id": "shadow-neutral", "ext": ".css", "expect": [], "snippet": ".card { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }"}
+{"id": "shadow-hairline", "ext": ".css", "expect": [], "snippet": ".row { box-shadow: inset 0 -1px 0 #e5e7eb; }"}
+{"id": "shadow-tw-black", "ext": ".html", "expect": [], "snippet": "<div class=\"shadow-md shadow-black/5\"></div>"}
+{"id": "text-grad-css", "ext": ".css", "expect": ["UI-TEXT-GRADIENT"], "snippet": ".t { background-clip: text; -webkit-background-clip: text; color: transparent; }"}
+{"id": "text-grad-jsx", "ext": ".tsx", "expect": ["UI-TEXT-GRADIENT"], "snippet": "const s = { WebkitBackgroundClip: 'text', color: 'transparent' };"}
+{"id": "text-grad-tw", "ext": ".html", "expect": ["UI-TEXT-GRADIENT"], "snippet": "<h1 class=\"bg-clip-text text-transparent\">Hi</h1>"}
+{"id": "text-grad-dart", "ext": ".dart", "expect": ["UI-TEXT-GRADIENT"], "snippet": "final w = ShaderMask(\n  shaderCallback: (b) => LinearGradient(colors: [Colors.blue, Colors.teal]).createShader(b),\n  child: Text('Hi'),\n);"}
+{"id": "bg-clip-padding", "ext": ".css", "expect": [], "snippet": ".t { background-clip: padding-box; }"}
+{"id": "glass-css", "ext": ".css", "expect": ["UI-GLASS-SLOP"], "snippet": ".panel { backdrop-filter: blur(12px); }"}
+{"id": "glass-jsx", "ext": ".tsx", "expect": ["UI-GLASS-SLOP"], "snippet": "const s = { backdropFilter: 'blur(16px)' };"}
+{"id": "glass-tw", "ext": ".html", "expect": ["UI-GLASS-SLOP"], "snippet": "<div class=\"backdrop-blur-md\"></div>"}
+{"id": "glass-dart", "ext": ".dart", "expect": ["UI-GLASS-SLOP"], "snippet": "final w = BackdropFilter(filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10), child: c);"}
+{"id": "backdrop-saturate", "ext": ".css", "expect": [], "snippet": ".nav { backdrop-filter: saturate(180%); }"}
+{"id": "image-blur", "ext": ".css", "expect": [], "snippet": ".thumb { filter: blur(4px); }"}
+{"id": "weight-css-800", "ext": ".css", "expect": ["UI-WEIGHT-HEAVY"], "snippet": "h1 { font-weight: 800; }"}
+{"id": "weight-jsx-900", "ext": ".tsx", "expect": ["UI-WEIGHT-HEAVY"], "snippet": "const s = { fontWeight: 900 };"}
+{"id": "weight-jsx-string", "ext": ".tsx", "expect": ["UI-WEIGHT-HEAVY"], "snippet": "const s = { fontWeight: '800' };"}
+{"id": "weight-dart", "ext": ".dart", "expect": ["UI-WEIGHT-HEAVY"], "snippet": "final t = TextStyle(fontWeight: FontWeight.w900);"}
+{"id": "weight-tw", "ext": ".html", "expect": ["UI-WEIGHT-HEAVY"], "snippet": "<h1 class=\"font-black\">Hi</h1>"}
+{"id": "weight-css-600", "ext": ".css", "expect": [], "snippet": "h1 { font-weight: 600; }"}
+{"id": "weight-dart-600", "ext": ".dart", "expect": [], "snippet": "final t = TextStyle(fontWeight: FontWeight.w600);"}
+{"id": "weight-jsx-500", "ext": ".tsx", "expect": [], "snippet": "const s = { fontWeight: 500 };"}
+{"id": "motion-transition-all", "ext": ".css", "expect": ["UI-MOTION-SLOP"], "snippet": ".btn { transition: all 0.3s ease; }"}
+{"id": "motion-jsx-all", "ext": ".tsx", "expect": ["UI-MOTION-SLOP"], "snippet": "const s = { transition: 'all 200ms' };"}
+{"id": "motion-tw-pulse", "ext": ".html", "expect": ["UI-MOTION-SLOP"], "snippet": "<span class=\"animate-pulse\"></span>"}
+{"id": "motion-framer-infinite", "ext": ".tsx", "expect": ["UI-MOTION-SLOP"], "snippet": "<motion.div animate={{ y: [0, -12, 0] }} transition={{ repeat: Infinity, duration: 2 }} />"}
+{"id": "motion-dart-repeat", "ext": ".dart", "expect": ["UI-MOTION-SLOP"], "snippet": "_controller..repeat(reverse: true);"}
+{"id": "motion-float-keyframes", "ext": ".css", "expect": ["UI-MOTION-SLOP"], "snippet": ".blob { animation: float 6s ease-in-out infinite; }"}
+{"id": "motion-opacity", "ext": ".css", "expect": [], "snippet": ".toast { transition: opacity 150ms ease-out; }"}
+{"id": "motion-tw-colors", "ext": ".html", "expect": [], "snippet": "<a class=\"transition-colors hover:text-gray-900\"></a>"}
+{"id": "motion-spinner", "ext": ".css", "expect": [], "snippet": ".spinner { animation: spin 1s linear infinite; }"}
+{"id": "font-css-inter", "ext": ".css", "expect": ["UI-FONT-DEFAULT"], "snippet": "body { font-family: \"Inter\", sans-serif; }"}
+{"id": "font-next-inter", "ext": ".tsx", "expect": ["UI-FONT-DEFAULT"], "snippet": "import { Inter } from 'next/font/google';"}
+{"id": "font-next-geist", "ext": ".tsx", "expect": ["UI-FONT-DEFAULT"], "snippet": "import { Geist, Geist_Mono } from 'next/font/google';"}
+{"id": "font-fontsource", "ext": ".tsx", "expect": ["UI-FONT-DEFAULT"], "snippet": "import '@fontsource/poppins';"}
+{"id": "font-flutter-poppins", "ext": ".dart", "expect": ["UI-FONT-DEFAULT"], "snippet": "final t = GoogleFonts.poppins(fontSize: 14);"}
+{"id": "font-flutter-theme", "ext": ".dart", "expect": ["UI-FONT-DEFAULT"], "snippet": "final theme = ThemeData(textTheme: GoogleFonts.interTextTheme());"}
+{"id": "font-css-source-serif", "ext": ".css", "expect": [], "snippet": "body { font-family: \"Source Serif 4\", serif; }"}
+{"id": "font-next-newsreader", "ext": ".tsx", "expect": [], "snippet": "import { Newsreader } from 'next/font/google';"}
+{"id": "font-flutter-plex", "ext": ".dart", "expect": [], "snippet": "final t = GoogleFonts.ibmPlexSans();"}
+{"id": "accent-hex", "ext": ".css", "expect": ["UI-DEFAULT-ACCENT"], "snippet": ".btn { background: #4f46e5; }"}
+{"id": "accent-tw-class", "ext": ".html", "expect": ["UI-DEFAULT-ACCENT"], "snippet": "<button class=\"bg-indigo-600 text-white\">Save</button>"}
+{"id": "accent-tw-with-tokens", "ext": ".html", "expect": [], "snippet": "<style>:root { --surface: #ffffff; }</style>\n<button class=\"bg-indigo-600 text-white\">Save</button>"}

@@ -1,25 +1,19 @@
-# C3 - Empty inflated adjectives and AI hype words with no testable meaning.
+# C3 - Hype idioms and templated claims with near-zero legitimate use in technical writing.
+# Single words that also carry a real technical meaning (comprehensive, crucial, holistic,
+# seamless, empowerment, synergy) live in ExcessVocabulary.yml at warning level instead.
 extends: existence
-message: "Empty hype word ('%s'). Replace with a concrete mechanism, unit, or testable system behavior."
+message: "Hype phrase ('%s'). Replace with a concrete mechanism, unit, or testable system behavior."
 level: error
 ignorecase: true
 nonword: true
 tokens:
   # Indonesian
-  - '\bkomprehensif\b'
-  - '\bholisti(?:k|s)\b'
-  - '\b(?:secara\s+)?mulus\b'
-  - '\brevolusioner\b'
-  - '\bmerevolusi(?:kan)?\b'
+  - '\bsecara\s+mulus\b'
   - '\blanskap\s+digital\b'
-  - '\bmemberdayakan\b'
-  - '\btransformatif\b'
-  - '\bkrusial\b'
   - '\bgame[-\s]?changer\b'
   - '\bmenyelami\b'
   - '\bkelas\s+dunia\b'
-  - '\b(?:garda\s+)?terdepan\b'
-  - '\b(?:ber)?sinergi(?:s)?\b'
+  - '\bgarda\s+terdepan\b'
   - '\bparadigma\s+baru\b'
   - '\b(?:tak|tidak)\s+tertandingi\b'
   - '\btiada\s+tanding\b'
@@ -28,13 +22,13 @@ tokens:
   - '\bmemainkan\s+peran\s+(?:yang\s+)?(?:sangat\s+)?(?:penting|krusial|kunci|vital|sentral|besar)\b'
   - '\bsolusi\s+(?:inovatif|cerdas|terdepan|terbaik|menyeluruh)\b'
   - '\bmembuka\s+(?:potensi|peluang\s+tak\s+terbatas)\b'
+  - '\bkemungkinan\s+(?:tak|tanpa)\s+(?:terbatas|batas)\b'
   - '\bmembawa\s+(?:\S+\s+){0,3}ke\s+level\s+(?:berikutnya|selanjutnya)\b'
-  - '\bera\s+baru\b'
+  - '\bmendefinisikan\s+ulang\s+(?:cara|bagaimana)\b'
+  - '\bmelampaui\s+(?:sekadar\s+)?(?:\S+\s+){0,4}?untuk\s+(?:mengubah|mentransformasi|merevolusi|mendefinisikan\s+ulang)\b'
+  - '\bkini\s+lebih\s+(?:penting|krusial|relevan)\s+(?:dari|daripada)\s+(?:sebelumnya|kapan\s+pun)\b'
+  - '\bspektakuler\b'
   # English
-  - '\bcomprehensive(?:ly)?\b'
-  - '\bholistic(?:ally)?\b'
-  - '\bseamless(?:ly)?\b'
-  - '\brevolution(?:ary|ize[sd]?|izing|ise[sd]?|ising)\b'
   - '\bcutting[-\s]edge\b'
   - '\bgame[-\s]?chang(?:er|ers|ing)\b'
   - '\bdelv(?:e|es|ed|ing)\b'
@@ -45,22 +39,17 @@ tokens:
   - '\bsupercharg(?:e|es|ed|ing)\b'
   - '\bworld[-\s]class\b'
   - '\bbest[-\s]in[-\s]class\b'
-  - '\bsynerg(?:y|ies|istic)\b'
-  - '\bpivotal\b'
-  - '\bparamount\b'
-  - '\bmeticulous(?:ly)?\b'
   - '\b(?:in|into)\s+the\s+realm\s+of\b'
   - '\bever[-\s](?:evolving|changing)\b'
   - '\bdigital\s+landscape\b'
   - '\bnavigat(?:e|es|ing)\s+the\s+complexit(?:y|ies)\b'
   - '\bharness(?:es|ed|ing)?\s+the\s+power\b'
-  - '\bmyriad\b'
-  - '\bplethora\b'
-  - '\bcrucial(?:ly)?\b'
-  - '\btransformative\b'
-  - '\bempower(?:s|ed|ing|ment)?\b'
   - '\bplays?\s+an?\s+(?:crucial|pivotal|vital|key|critical|important|essential)\s+role\b'
   - '\belevate[sd]?\s+(?:your|the|their)\b'
   - '\b(?:take|takes|taking|took|bring|brings|bringing|brought)\s+(?:\S+\s+){0,3}to\s+the\s+next\s+level\b'
   - '\bnext-level\b'
-  - '\bspektakuler\b'
+  - '\bgo(?:es|ing)?\s+beyond\s+(?:\S+\s+){0,4}?to\s+(?:transform|reshape|redefine|reimagine|revolutioni[sz]e|empower|unlock|elevate)\b'
+  - '\b(?:redefin|reimagin)(?:e|es|ed|ing)\s+(?:how|what|the\s+way)\b'
+  - '\b(?:endless|limitless|infinite)\s+possibilities\b'
+  - '\bthe\s+possibilities\s+are\s+endless\b'
+  - '\bmore\s+than\s+ever(?:\s+before)?\b'

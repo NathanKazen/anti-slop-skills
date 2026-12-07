@@ -1,0 +1,10 @@
+# C3 (density) - One LLM-overused word can be legitimate; three in one paragraph is a pattern.
+# Counts the ExcessVocabulary words plus the style words Kobak et al. (2025) and Liang et al. (2024)
+# report as over-represented (showcasing, underscores, notably, realm, foster, nuanced, delve).
+# The (?i) flag keeps the token case-insensitive in both Vale (RE2) and audit_slides.py.
+extends: occurrence
+message: "Three or more LLM-overused words in one paragraph. Rewrite with concrete mechanisms, numbers, or names."
+level: error
+scope: paragraph
+max: 2
+token: '(?i)\b(?:komprehensif|holisti[ks]|krusial|transformatif|memberdayakan|revolusioner|merevolusi(?:kan)?|(?:ber)?sinergis?|terdepan|comprehensive(?:ly)?|holistic(?:ally)?|seamless(?:ly)?|crucial(?:ly)?|pivotal|intricate(?:ly)?|meticulous(?:ly)?|paramount|transformative|empower(?:s|ed|ing|ment)?|revolution(?:ary|ize[sd]?|izing|ise[sd]?|ising)|synerg(?:y|ies|istic)|myriad|plethora|showcas(?:e|es|ed|ing)|underscor(?:e|es|ed|ing)|notably|realms?|foster(?:s|ed|ing)?|nuanced|delv(?:e|es|ed|ing))\b'

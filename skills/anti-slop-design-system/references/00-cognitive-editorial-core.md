@@ -77,9 +77,11 @@ Every pillar follows **Basis** (empirical finding), **Rules** (what you execute)
 
 **Test.** Read only headings from top to bottom. The full logic must hold without body paragraphs.
 
-### 1.5 Slide Titles, Messages & Evidence (Adapted from Alley & Neeley, 2005; Garner & Alley, 2013; SciDuet Corpus)
+### 1.5 Slide Titles (House Convention) & Visual Evidence (Alley & Neeley, 2005; Garner & Alley, 2013)
 
-**Basis.** Annotated visual evidence outperforms bullet lists for comprehension and recall. Across 1,869 human-authored research slides in the ACL SciDuet corpus, median title length is 3 words and 93% of titles are <= 6 words (only 3.5% use full sentences when tested with `audit_slides.py`).
+**Basis, evidence half.** Experiments by Garner & Alley (2013) found that slides built on visual evidence improved audience comprehension over bullet-list slides. This skill adopts that half: the slide body is labeled content blocks or annotated visuals, never a bullet wall.
+
+**Basis, title half.** The same authors recommend full-sentence headlines. This skill departs from that recommendation on purpose and says so: phrase titles are a house style, chosen because the maintainer's audience (Indonesian academic and government talks) reads sentence titles as machine-written, and because they match what human presenters write. The second claim is descriptive, not a comprehension result. In a seeded sample of 300 titles from the human-authored SciDuet corpus (Sun et al., 2021), annotators labeled 2.7% as full sentences (95% CI 1.4-5.2%) and 5.3% as questions; the rest are phrases (`bench/RESULTS.md`, labels independent of `audit_slides.py`). Teams that follow Alley's assertion titles can switch the gate with `--title-style assertion`.
 
 **Rules.** Core slide titles and panel headings are **2-6 word headline phrases** naming the content specifically (`Three Audit Reference Documents`, `Encryption Latency: AES-GCM vs. AES-CBC`), never full narrative sentences and never bare section labels (`Results`, `Perencanaan`). Do not place subtitle kickers between a title and content; place short explanatory sentences inside labeled content blocks and highlight key metrics directly on charts (`-38% after caching`). Details and conversion tables live in `03` §2-§3.
 
@@ -173,9 +175,10 @@ The "bad" examples below sit inside `vale off` markers intentionally.
 
 | Category | `config/AntiSlop/` Rule or Script | Level |
 |---|---|---|
-| C1 False contrast | `FalseContrast.yml` | ERROR |
+| C1 False contrast | `FalseContrast.yml` (rhetorical "not just X, but Y") / `FalseContrastAdditive.yml` ("not only X but also Y") | ERROR / WARNING |
 | C2 Throat-clearing | `ThroatClearing.yml` | ERROR |
-| C3 Inflated / contextual fuzz | `InflatedFuzz.yml` / `ContextualFuzz.yml` | ERROR / WARNING |
+| C3 Hype idioms | `InflatedFuzz.yml` | ERROR |
+| C3 LLM-overused words with real meanings | `ExcessVocabulary.yml`, `ContextualFuzz.yml`; 3+ per paragraph escalate via `SlopDensity.yml` | WARNING / ERROR |
 | C4 AI connectors | `AIConnectors.yml` | WARNING |
 | C5 Em-dash density | `EmDashDensity.yml` | WARNING |
 | B Triplet adjectives | `TripletAdjectives.yml` | WARNING |
@@ -280,16 +283,25 @@ Objections  : <question> | answered at <location> / missing
 
 ## 8. References
 
+Rule-by-rule sources and the strength of each link live in `evidence-map.md`. Journal metadata below was checked against OpenAlex on 2026-12-07. Titles are quoted as published, so the list sits inside `vale off`.
+
+<!-- vale off -->
+
 - Alley, M., & Neeley, K. A. (2005). Rethinking the design of presentation slides: A case for sentence headlines and visual evidence. *Technical Communication, 52*(4), 417-426.
-- Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *JASA, 79*(387), 531-554.
+- Cleveland, W. S., & McGill, R. (1984). Graphical perception: Theory, experimentation, and application to the development of graphical methods. *JASA, 79*(387), 531-554. https://doi.org/10.1080/01621459.1984.10478080
 - Garner, J. K., & Alley, M. P. (2013). How the design of presentation slides affects audience comprehension: A case for the assertion-evidence approach. *IJEE, 29*(6), 1564-1579.
 - Gopen, G. D., & Swan, J. A. (1990). The science of scientific writing. *American Scientist, 78*(6), 550-558.
+- Kobak, D., González-Márquez, R., Horvát, E.-Á., & Lause, J. (2025). Delving into LLM-assisted writing in biomedical publications through excess vocabulary. *Science Advances*. https://doi.org/10.1126/sciadv.adt3813
+- Liang, W., Izzo, Z., Zhang, Y., Lepp, H., et al. (2024). Monitoring AI-modified content at scale: A case study on the impact of ChatGPT on AI conference peer reviews. *ICML 2024*. https://doi.org/10.48550/arXiv.2403.07183
 - Mayer, R. E. (2021). *Multimedia Learning* (3rd ed.). Cambridge University Press.
 - Minto, B. (2009). *The Pyramid Principle* (3rd ed.). Pearson.
 - Pernice, K. (2019). Text scanning patterns: Eyetracking evidence. Nielsen Norman Group.
-- Pirolli, P., & Card, S. (1999). Information foraging. *Psychological Review, 106*(4), 643-675.
+- Pirolli, P., & Card, S. (1999). Information foraging. *Psychological Review, 106*(4), 643-675. https://doi.org/10.1037/0033-295X.106.4.643
 - Procida, D. Diataxis: A systematic approach to technical documentation authoring. https://diataxis.fr
-- Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science, 12*(2), 257-285.
-- Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. *Cognition and Instruction, 2*(1), 59-89.
+- Sun, E., Hou, Y., Wang, D., Zhang, Y., & Wang, N. X. R. (2021). D2S: Document-to-slide generation via query-based text summarization. *NAACL-HLT 2021*, 1405-1418. https://doi.org/10.18653/v1/2021.naacl-main.111
+- Sweller, J. (1988). Cognitive load during problem solving: Effects on learning. *Cognitive Science, 12*(2), 257-285. https://doi.org/10.1207/s15516709cog1202_4
+- Sweller, J., & Cooper, G. A. (1985). The use of worked examples as a substitute for problem solving in learning algebra. *Cognition and Instruction, 2*(1), 59-89. https://doi.org/10.1207/s1532690xci0201_3
 - Toulmin, S. (1958). *The Uses of Argument*. Cambridge University Press.
 - Tufte, E. R. (1983). *The Visual Display of Quantitative Information*. Graphics Press.
+
+<!-- vale on -->

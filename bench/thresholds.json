@@ -1,0 +1,7 @@
+{
+  "ui_exact_min": 1.0,
+  "human_gate_fail_max": 0.05,
+  "known_gate_recall_min": 0.95,
+  "title_recall_min": 0.75,
+  "title_precision_min": 0.6
+}

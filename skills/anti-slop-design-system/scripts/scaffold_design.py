@@ -250,6 +250,7 @@ def render_design_md(register: str, product: str, summary: str, lang: str) -> st
         "- Character: %s · World: %s" % (reg["character"], reg["world"]),
         "- Register: `%s` (%s)" % (register, reg["use_for"]),
         "- Moment: <1-2 focal points carrying visual richness> · Signature: <1 consistent product detail>",
+        "- Page scope: 1 primary goal per non-overview page; keep only components required for that goal (overview dashboard excepted)",
         "- Language & number format: %s" % num_fmt,
         "",
         "## 2. Color Tokens (Role-Based, WCAG Verified)",

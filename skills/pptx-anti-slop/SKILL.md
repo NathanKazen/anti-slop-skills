@@ -26,7 +26,7 @@ Paths are relative to this skill's directory (`SKILL_DIR`). On Windows, `python`
 | Script | What it does |
 |---|---|
 | `scripts/slide_text.py deck.pptx` | Every slide's title, text, tables, chart data (scatter/bubble: series names only), picture alt text, and speaker notes as Markdown. Reads `.potx` too |
-| `scripts/audit_slides.py deck.pptx` | Anti-slop gate. Also reads `slides.md` (Marp/Slidev/reveal) and Beamer `.tex`. Flags sentence titles (`TITLE-SENTENCE`), subtitle lines between title and content (`SUBTITLE`), meta, vague, generic, and long titles, Indonesian EYD V title capitalization (`TITLE-CASE`), words per slide (> 110 warning, >= 150 error), bullet walls, slides without visual evidence, decorative icon clusters, oversized tables, numbers without comparators, missing notes, pacing, and bilingual EN/ID slop phrases from `config/AntiSlop/`. Exit 0 = pass, 1 = errors. Options: `--max-words N`, `--wpm 130`, `--json` |
+| `scripts/audit_slides.py deck.pptx` | Anti-slop gate. Also reads `slides.md` (Marp/Slidev/reveal) and Beamer `.tex`. Flags sentence titles (`TITLE-SENTENCE`), subtitle lines between title and content (`SUBTITLE`), meta, vague, generic, and long titles, Indonesian EYD V title capitalization (`TITLE-CASE`), words per slide (> 110 warning, >= 150 error), bullet walls, slides without visual evidence, decorative icon clusters, oversized tables, numbers without comparators, missing notes, pacing, bilingual EN/ID slop phrases from `config/AntiSlop/` (hype idioms are errors, over-used words are warnings until 3 share a paragraph), and EYD V spelling in Indonesian body text (`EYD`). Exit 0 = pass, 1 = errors. Options: `--max-words N`, `--wpm 130`, `--title-style {phrase,assertion}`, `--format {text,json,github}` |
 | `scripts/render_slides.py deck.pptx [outdir]` | PPTX -> PDF -> one PNG per slide, absolute paths printed, plus a `pdffonts` substitution warning report. `--gray` adds grayscale copies, `--dpi 150`. Cross-platform (PowerShell, bash, zsh) |
 | `scripts/thumbnail.py deck.pptx [prefix]` | Labeled grid of every slide for picking template layouts (`.pptx` only; always pass a deck-specific `prefix` so runs don't overwrite each other) |
 | `scripts/add_slide.py unpacked/ slide2.xml [--after slideN.xml]` | Duplicate a slide (or `slideLayoutN.xml`) with full package bookkeeping (`-o out.pptx` for direct `.pptx` editing) |
@@ -148,7 +148,7 @@ Pick from the deck's register within what the presenting machine can render (nev
 ## QA (Required)
 
 1. **Content QA:** `python scripts/slide_text.py output.pptx` (and check for leftover `lorem`/`TODO`/`xxxx` placeholder strings).
-2. **Anti-slop gate:** `python scripts/audit_slides.py output.pptx` (0 errors required; suppress verified slide heuristics via `[audit:title-ok]` / `[audit:subtitle-ok]` in speaker notes with 1-line hand-off justification).
+2. **Anti-slop gate:** `python scripts/audit_slides.py output.pptx` (0 errors required; suppress verified slide heuristics via `[audit:title-ok]` / `[audit:subtitle-ok]` in speaker notes with 1-line hand-off justification). When the user or venue wants assertion-evidence slides (full-sentence headlines), run with `--title-style assertion` instead of overriding every title; phrase titles are this skill's house style, not a research finding.
 3. **File QA:** `python scripts/office/validate.py output.pptx` (pass `--original template.pptx` when built from a template).
 4. **Visual QA (required):** `python scripts/render_slides.py output.pptx` (plus `--gray` for print handouts). Inspect every PNG for text cutoffs, `< 18 pt` projector labels, collisions, footer overlap, uneven gaps, and font substitutions.
 
@@ -178,3 +178,4 @@ Modified from Anthropic's `pptx` skill (Apache-2.0, see `LICENSE.txt`):
 - `scripts/office/soffice.py`: Added cross-platform `find_soffice()` and `find_poppler()`, skipping the Linux `AF_UNIX` shim on Windows.
 - `scripts/thumbnail.py`: Uses `find_poppler()` cleanly across OSes.
 - Added `scripts/render_slides.py` (with `pdffonts` substitution warnings), `scripts/audit_slides.py`, and shared `config/AntiSlop/` Vale YAML rules.
+- v1.1: `audit_slides.py` gained `--title-style assertion`, `--format github`, EYD V body-text checks, and tiered prose rules (`ExcessVocabulary`, `SlopDensity`, `FalseContrastAdditive`).

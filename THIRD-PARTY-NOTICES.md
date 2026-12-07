@@ -41,3 +41,12 @@ This repository incorporates, adapts, and cites materials from the following ope
 
 - **Reference:** `VoltAgent/awesome-design-md` (<https://github.com/VoltAgent/awesome-design-md>)
 - **Scope:** Format inspiration only; no proprietary brand colors, logos, or brand files are bundled in this repository.
+
+---
+
+## 6. Benchmark Data (`bench/`, not shipped in the skill bundles)
+
+- **SciDuet slide titles** (`bench/titles/sciduet_sample.csv`): 300 titles sampled from the SciDuet train split (Sun et al., 2021; distributed through GEM on Hugging Face) under the Apache License 2.0. The labels are new and released with this repository.
+- **arXiv abstracts** (`bench/prose/human_en_arxiv.jsonl`): arXiv metadata, abstracts included, is released under CC0 1.0.
+- **Indonesian Wikipedia paragraphs** (`bench/prose/human_id_wiki.jsonl`): CC BY-SA 3.0/4.0 by their contributors; that file alone stays under CC BY-SA. Revision IDs in each row identify the authors.
+- Details per file: `bench/prose/DATA-LICENSES.md`.
