@@ -12,7 +12,10 @@ from pptx.util import Inches, Pt
 OUT_DIR = Path(__file__).resolve().parent
 
 
-def _style_box(box, text: str, size: int, bold: bool = False, color: RGBColor = RGBColor(0x1A, 0x1A, 0x1A),
+INK = RGBColor(0x1A, 0x1A, 0x1A)
+
+
+def _style_box(box, text: str, size: int, bold: bool = False, color: RGBColor = INK,
                font_name: str = "Calibri") -> None:
     tf = box.text_frame
     tf.word_wrap = True

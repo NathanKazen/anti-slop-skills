@@ -1,0 +1,41 @@
+# C3 (frequency signal) - Words that LLM-assisted text over-uses but that also carry a real
+# technical meaning, so a single use is a warning, never a gate failure.
+# Basis: Kobak et al. (2025, Science Advances, doi:10.1126/sciadv.adt3813) measured excess
+# frequency of style words in 15 M PubMed abstracts after 2022 (delves, showcasing, underscores,
+# crucial, comprehensive, intricate, pivotal, notably). Liang et al. (2024, ICML,
+# doi:10.48550/arXiv.2403.07183) list pivotal, intricate, showcasing, and realm as top LLM-preferred
+# words. Marketing-register words with legitimate senses (holistic care, seamless handover,
+# women's empowerment, drug synergy) sit here for the same reason.
+# Three or more hits in one paragraph escalate to an error through SlopDensity.yml.
+extends: existence
+message: "LLM-overused word ('%s'). Keep it only when it carries a specific, checkable meaning here."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  # Indonesian
+  - '\bkomprehensif\b'
+  - '\bholisti(?:k|s)\b'
+  - '\bkrusial\b'
+  - '\btransformatif\b'
+  - '\bmemberdayakan\b'
+  - '\brevolusioner\b'
+  - '\bmerevolusi(?:kan)?\b'
+  - '\b(?:ber)?sinergi(?:s)?\b'
+  - '\bterdepan\b'
+  - '\bera\s+baru\b'
+  # English
+  - '\bcomprehensive(?:ly)?\b'
+  - '\bholistic(?:ally)?\b'
+  - '\bseamless(?:ly)?\b'
+  - '\bcrucial(?:ly)?\b'
+  - '\bpivotal\b'
+  - '\bintricate(?:ly)?\b'
+  - '\bmeticulous(?:ly)?\b'
+  - '\bparamount\b'
+  - '\btransformative\b'
+  - '\bempower(?:s|ed|ing|ment)?\b'
+  - '\brevolution(?:ary|ize[sd]?|izing|ise[sd]?|ising)\b'
+  - '\bsynerg(?:y|ies|istic)\b'
+  - '\bmyriad\b'
+  - '\bplethora\b'

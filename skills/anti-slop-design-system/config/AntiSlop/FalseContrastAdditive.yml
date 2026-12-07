@@ -1,0 +1,16 @@
+# C1 (additive) - "Not only X but also Y" / "bukan hanya X, melainkan juga Y".
+# Standard correlative grammar in scientific prose ("the attack works not only on CBC but also
+# on CTR"), so it is a warning: keep it when both halves are concrete facts.
+extends: existence
+message: "Paired contrast ('%s'). Keep it when both halves are concrete facts; otherwise state the claim directly."
+level: warning
+ignorecase: true
+nonword: true
+tokens:
+  # Indonesian
+  - '\b(?:bukan|tidak|tak)(?:lah)?\s+hanya\b[^.!?;:]{1,160}?\b(?:melainkan|tetapi|tapi|namun|justru)\b'
+  # English
+  - '\bnot\s+only\b[^.!?;:]{1,160}?\bbut\b'
+  - '\bnot\s+(?:just|merely)\b[^.!?;:]{1,160}?\bbut\s+also\b'
+  - '\b(?:is|are)\s+not\s+only\s+(?:a|an|the|about)\b'
+  - '\b(?:isn[''’]t|aren[''’]t)\s+only\s+(?:a|an|the|about)\b'
