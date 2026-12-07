@@ -42,7 +42,7 @@ Never claim a channel was verified unless you actually ran it and inspected the 
 
 ## 1. Context Routing
 
-Always read `references/00-cognitive-editorial-core.md`. Read `references/06-typography.md` whenever an artifact requires font selection. Read `references/07-unslop-ui.md` for web and app UI audits, unslopping, and final pre-handoff sweeps. Then load **one** primary domain module:
+Always read `references/00-cognitive-editorial-core.md`. Read `references/06-typography.md` whenever an artifact requires font selection. Read `references/07-unslop-ui.md` for web and app UI audits, unslopping, and final pre-handoff sweeps. Read `references/evidence-map.md` before calling a rule research-backed in a report or a reply. Then load **one** primary domain module:
 
 | Domain | Request signals | Primary module |
 |---|---|---|
@@ -113,9 +113,18 @@ python "$SKILL_DIR/scripts/scaffold_design.py" --register technical-precision --
 python "$SKILL_DIR/scripts/audit_ui.py" DESIGN.md src/
 ```
 
+Rule tiers, measured in the repository's `bench/RESULTS.md`:
+
+| Tier | Examples | Level |
+|---|---|---|
+| Hype idioms and rhetorical templates | `delve into`, `game-changer`, `lanskap digital`, `not just a tool, but`, `bukan sekadar` | ERROR |
+| Words LLMs over-use that also carry a real meaning | `comprehensive`, `crucial`, `pivotal`, `komprehensif`, `krusial` | WARNING; 3+ in one paragraph is an ERROR (`SlopDensity`) |
+| Additive correlatives | `not only X but also Y`, `bukan hanya X, melainkan juga Y` | WARNING |
+| EYD V spelling in Indonesian text | `dimana`, `di lakukan`, `antar lembaga`, `Rp. 5.000`, `10 %` | WARNING (`EYD`) |
+
 - **0 ERRORs required** before proceeding to Stage 3 (exit code 1 blocks hand-off).
 - Fix every **WARNING** or document a one-line technical justification in `REMAINING`.
-- Silence verified false positives (such as `robust regression` or valid narrative body paragraphs) inline using `<!-- vale AntiSlop.ContextualFuzz = NO -->` ... `<!-- vale AntiSlop.ContextualFuzz = YES -->`, `<!-- audit: title-ok -->`, or `<!-- audit: ui-ok -->`, and list each exception in the report.
+- Silence verified false positives (such as `robust regression` or valid narrative body paragraphs) inline using `<!-- vale AntiSlop.ContextualFuzz = NO -->` ... `<!-- vale AntiSlop.ContextualFuzz = YES -->`, `<!-- audit: title-ok -->`, or `<!-- audit: ui-ok -->`, and list each exception in the report. Quoted Indonesian text that must keep its original spelling (a law title, a citation) takes `<!-- vale AntiSlop.EYD = NO -->` ... `<!-- vale AntiSlop.EYD = YES -->`.
 
 ### Stage 3: Contract-Based Visual Execution
 
@@ -146,6 +155,12 @@ Act as a skeptical first-time reader or examiner with zero project context:
 3. **Decorative/AI tells:** What looks ornamental or machine-generated (`00` §2, `07` §5)?
 4. **Examiner / buyer objection:** What is the sharpest first question they will ask, and which slide/section answers it?
 
+**C. Paraphrase Pass (the gates are a lexical floor).** Regex rules catch known phrases; on the repository's frozen set of paraphrased slop they flag only a small fraction (`bench/RESULTS.md`). Read every headline, lead sentence, and CTA once more and ask:
+1. **Checkable fact:** does the sentence carry a number, name, unit, mechanism, or code identifier? If not, add one or cut the sentence.
+2. **Swap test:** would the sentence stay true if the product, method, or institution name were swapped for a competitor's? If yes, it is template filler.
+3. **Describe, not evaluate:** does it report what happens, or only praise it (sets standards, opens chapters, brings fresh air)? Replace praise with the observed behavior.
+4. **Indonesian and English alike:** apply the same three questions to both languages; paraphrased slop crosses languages easily.
+
 Run at most **3 fix-and-verify loops**. If defects remain after loop 3, disclose them transparently at hand-off.
 
 ## 3. Hand-off Format
@@ -163,7 +178,7 @@ REMAINING  : <warnings kept with 1-line reason; inline suppressions>
 ## 4. Core Prohibitions (Non-Negotiable)
 
 <!-- vale off -->
-- Throat-clearing openings, false contrasts ("not just X, but Y"), and empty buzzwords (`comprehensive`, `seamless`, `revolutionary`, `komprehensif`, `mulus`). State mechanisms, units, and behaviors.
+- Throat-clearing openings, rhetorical false contrasts ("not just X, but Y"), and hype idioms (`game-changer`, `delve into`, `lanskap digital`). Words with a real technical sense (`comprehensive`, `crucial`, `komprehensif`) stay only when the sentence makes that sense checkable. State mechanisms, units, and behaviors.
 - Forced rule-of-three layouts or adjective triplets. Let count follow data.
 - Card-itis: wrapping every section in bordered boxes. Group with spacing and typographic hierarchy.
 - Orphan metrics without a comparator (baseline, period, threshold, or `n`).
@@ -180,3 +195,5 @@ REMAINING  : <warnings kept with 1-line reason; inline suppressions>
 - Do not invoke for headless backend code, database migrations, or CI scripts with no human-facing output.
 - Mandatory institutional, university, or journal style guides override aesthetic defaults (Rule 4); log overrides in `REMAINING`.
 - Heuristic overrides (`<!-- audit: title-ok -->`, `<!-- audit: subtitle-ok -->`, `<!-- audit: ui-ok -->`, or `[audit:title-ok]` in PPTX notes) require a 1-line reason at hand-off.
+- Phrase titles are a house style, not a research finding (`00` §1.5). When a user or venue asks for assertion-evidence slides (full-sentence headlines), run `audit_slides.py --title-style assertion` instead of overriding every slide.
+- In CI, add `--format github` to `audit_ui.py` or `audit_slides.py` so findings appear as pull-request annotations.
