@@ -59,6 +59,7 @@ This table names the source behind each rule and how strongly the source support
 | Text contrast >= 4.5:1, large text and UI parts >= 3:1 | WCAG 2.2, SC 1.4.3 and 1.4.11 | Normative accessibility standard | Standard |
 | Touch target >= 24x24 px | WCAG 2.2, SC 2.5.8 | Normative accessibility standard | Standard |
 | Purple-blue gradient, glow shadow, gradient text, default Tailwind indigo/violet accent | `unslop` and `typography-expert` catalogs; syntax coverage measured in `bench/ui/cases.jsonl` | Catalogued as frequent in generated interfaces; the benchmark measures detection across CSS, Tailwind, JSX, and Flutter, not how users perceive the design | Expert (catalog) plus measured detector accuracy |
+| One goal per non-overview UI page; include only page-required components (`01` §4.0) | Sweller (1988); Mayer (2021) coherence principle | Removing extraneous elements unrelated to the immediate task reduces working-memory load; restricting multi-signal views to the overview dashboard is a structural boundary rule | Experimental (removing extraneous elements); Convention (overview-dashboard exception) |
 | 4 px spacing grid | `01` §2, `07` §3 | Consistency choice shared with most design systems | Convention |
 
 ## Indonesian Spelling (EYD V)

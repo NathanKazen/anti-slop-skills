@@ -45,6 +45,9 @@ with tempfile.TemporaryDirectory() as td:
         if df:
             fails += 1
             print(f"FAIL scaffold register {reg}:", df)
+        if "- Page scope:" not in md:
+            fails += 1
+            print(f"FAIL scaffold register {reg} missing Page scope field")
 
 # 4. Low-contrast DESIGN.md must fail with UI-CONTRAST-FAIL
 bad_design = (

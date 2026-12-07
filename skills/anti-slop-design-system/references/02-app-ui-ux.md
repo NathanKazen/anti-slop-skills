@@ -30,7 +30,7 @@ ACTION COUNT     : <minimum taps/clicks from start to completion>
 
 Rules:
 - Provide sensible defaults at every decision point; tuck rare options into "Advanced options".
-- One primary task and one dominant primary action per screen.
+- **One goal per screen (except overview dashboards):** An initial overview dashboard may summarize multiple operational signals, while every sub-page (content/slide material view, detail screen, form, checkout) must serve one primary user goal with one dominant primary action. Render only the elements strictly needed for that goal (`01` §4.0).
 - Prefer **Undo** over blocking confirmation dialogs for reversible actions; reserve confirmation modals strictly for irreversible/destructive operations.
 - Trim redundant taps without removing user agency.
 

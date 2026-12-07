@@ -24,6 +24,7 @@ This release answers an external review that scored gate accuracy 4/10 and resea
 - `--format github` on both auditors for pull-request annotations; `--format json` (`--json` remains an alias).
 - `EVIDENCE-THIN` (info): a long paragraph with evaluative words and no number, name, unit, or code.
 - `UI-DEFAULT-ACCENT` (warning): Tailwind's default indigo/violet used as the accent without a `DESIGN.md` contract.
+- Single-Purpose Page Budget (`01` §4.0, `02` §1, `05` §7, `07` §4, `SKILL.md`, `scaffold_design.py`, `evidence-map.md`): every non-overview UI page must declare one primary objective and render only components needed for that objective (overview dashboards may still aggregate multi-signal summaries).
 - Stage 4 Paraphrase Pass in `anti-slop-design-system/SKILL.md`: a manual rubric for slop the lexical gates miss.
 - New idioms in `InflatedFuzz`, `ThroatClearing`, and `ContextualFuzz` (`redefine how`, `endless possibilities`, `more than ever`, `di tengah pesatnya`, `membuka pintu bagi`).
 - CI on Ubuntu and Windows with Python 3.8, 3.9, 3.11, and 3.13; ruff; Vale 3.26.0 with a parity test that compares Vale hits to the Python scanner; end-to-end `.pptx` tests; `scripts/check_all.py` to run every gate locally.

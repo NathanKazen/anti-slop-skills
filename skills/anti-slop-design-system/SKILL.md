@@ -87,12 +87,15 @@ Write this frame in chat for large artifacts (or in working notes for small edit
 DOMAIN       : <web | app | presentation | journal figure | docs>; modules: 00 + 0X (+ secondary: ...)
 AUDIENCE     : <who; prior knowledge; viewing medium: 13" laptop, lit projector room, 2-col print>
 GOAL         : After viewing this, <audience> <understands / trusts / executes> <specific outcome>.
+PAGE SCOPE   : (web/app) <each non-overview route -> 1 primary goal -> required elements only; overview dashboard excepted>
 STRUCTURE    : <SCQA | slide-by-slide headline + labeled blocks | task flow | Diataxis page type>
 DATA SHAPE   : <raw data> -> <visual form> because <encoding reason>
 TYPOGRAPHY   : register <name>; medium <...>; heading / body / mono <...> because <...>; rejected: <defaults>
 DIRECTION    : (web/app) character <2-3 concrete words>; world <...>; moment <1-2 rich areas>; signature <1 detail>
 OMITTED      : <deliberately excluded elements and why>
 ```
+
+For multi-page web or app portals, complete `PAGE SCOPE` per route before writing layout code (`01` §4.0). Except for an overview dashboard aggregating multi-signal summaries, assign one primary objective to each page and render only the components strictly required for that objective (for example, a lesson slide page needs only the slide viewer, explanation, and basic unit navigation).
 
 ### Stage 2: Write Plain Copy, Trim 20-30%, and Run Deterministic Gates
 
@@ -181,6 +184,7 @@ REMAINING  : <warnings kept with 1-line reason; inline suppressions>
 - Throat-clearing openings, rhetorical false contrasts ("not just X, but Y"), and hype idioms (`game-changer`, `delve into`, `lanskap digital`). Words with a real technical sense (`comprehensive`, `crucial`, `komprehensif`) stay only when the sentence makes that sense checkable. State mechanisms, units, and behaviors.
 - Forced rule-of-three layouts or adjective triplets. Let count follow data.
 - Card-itis: wrapping every section in bordered boxes. Group with spacing and typographic hierarchy.
+- Multi-goal sub-pages (`01` §4.0): cramming stats tiles, side promos, or competing toolbars onto focused pages. Except for an overview dashboard, keep one goal per page and render only the components needed to fulfill it.
 - Orphan metrics without a comparator (baseline, period, threshold, or `n`).
 - Disconnected bullet lists for cause-and-effect chains. Use transitional prose or flow diagrams.
 - Narrative-sentence slide titles or summary subtitle kickers between title and content (`03` §2). Titles are 2-6 word headline phrases; explanatory sentences live inside content blocks or speaker notes.

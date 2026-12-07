@@ -129,6 +129,7 @@ Incident playbooks add severity tiers, role-based escalation contacts (never per
 ## 7. LMS & Training Modules
 
 - Measurable learning objectives with observable Bloom verbs (`configure`, `calculate`, `compare`, `diagnose`; avoid `understand` or `know`).
+- **Focused delivery view (`01` §4.0):** Keep each learning screen locked to one goal and only the components needed for it. A PPT/slide material screen displays the material viewer, explanation text, and prev/next navigation only; route course KPIs, badges, and multi-module summaries to the overview dashboard.
 - 2-3 prerequisite check items linking back to foundations.
 - Segment into 5-15 minute single-objective units; pre-teach key terms before procedures.
 - End every unit with retrieval practice (generation, not recognition) + annotated answer keys.
@@ -149,6 +150,7 @@ python "$SKILL_DIR/scripts/audit_slides.py" --doc docs/*.md
 
 Checklist:
 - [ ] Every page declares one Diataxis type; no theory detours inside How-To steps.
+- [ ] Each delivery screen serves one goal and includes only required elements (`01` §4.0).
 - [ ] Every step contains one action + observable outcome.
 - [ ] Worked examples precede exercises; faded steps included for tutorials.
 - [ ] Callouts state concrete consequences; <= 1 per screen.
