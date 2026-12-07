@@ -1,0 +1,14 @@
+# Lint config for CI: `ruff check .`
+# Python 3.8 is the floor promised in the README, so syntax newer than 3.8 is an error.
+target-version = "py38"
+line-length = 130
+
+[lint]
+# E9: syntax/IO errors, F: pyflakes (undefined names, unused imports/variables), B: likely bugs.
+select = ["E9", "F", "B"]
+ignore = ["B007", "B905"]
+
+# Upstream OOXML validator (Anthropic pptx skill) uses `match`, so it needs Python 3.10+.
+# It is an optional tool; the audit gates stay on the 3.8 floor.
+[per-file-target-version]
+"skills/pptx-anti-slop/scripts/office/**" = "py310"

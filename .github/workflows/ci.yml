@@ -6,29 +6,87 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
+  VALE_VERSION: "3.26.0"
+
 jobs:
-  verify:
+  tests:
+    name: tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.11", "3.13"]
+        include:
+          # Python 3.8 is the README floor; newer Ubuntu images no longer ship it.
+          - os: ubuntu-22.04
+            python: "3.8"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Shared rules and audit_slides.py identical in both skills
+        run: python scripts/sync_shared.py --check
+
+      - name: Slide title and narrative sentence tests
+        run: |
+          python tests/test_titles.py skills/anti-slop-design-system
+          python tests/test_titles.py skills/pptx-anti-slop
+
+      - name: v1.1 rule regressions (colors, prose tiers, EYD V, assertion titles)
+        run: python tests/test_rules_v11.py
+
+      - name: UI auditor and design scaffolder tests
+        run: python tests/test_ui_and_scaffold.py
+
+  quality:
+    name: lint, Vale parity, pptx e2e, benchmark
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Verify shared config and scripts stay synced
-        run: python scripts/sync_shared.py --check
+      - name: Install dev tools (not needed by the skills themselves)
+        run: python -m pip install ruff python-pptx
 
-      - name: Run slide title and narrative sentence tests
+      - name: Lint
+        run: ruff check .
+
+      - name: Install Vale ${{ env.VALE_VERSION }}
         run: |
-          python tests/test_titles.py skills/anti-slop-design-system
-          python tests/test_titles.py skills/pptx-anti-slop
+          curl -sSL "https://github.com/vale-cli/vale/releases/download/v${VALE_VERSION}/vale_${VALE_VERSION}_Linux_64-bit.tar.gz" \
+            | sudo tar -xz -C /usr/local/bin vale
+          vale --version
 
-      - name: Run UI auditor and design scaffolder tests
-        run: python tests/test_ui_and_scaffold.py
+      - name: Vale and Python scanners agree on every rule
+        run: REQUIRE_VALE=1 python tests/test_vale_parity.py
 
-      - name: Self-audit README and clean examples
+      - name: Vale on README and skill docs
         run: |
-          python skills/anti-slop-design-system/scripts/audit_slides.py --doc README.md
-          python skills/anti-slop-design-system/scripts/audit_ui.py examples/web-unslop/DESIGN.md examples/web-unslop/after.html
-          python skills/pptx-anti-slop/scripts/audit_slides.py examples/pptx-anti-slop/after-antislop.pptx
+          vale --config skills/anti-slop-design-system/config/.vale.ini \
+            README.md CONTRIBUTING.md skills/anti-slop-design-system/SKILL.md \
+            skills/anti-slop-design-system/references skills/pptx-anti-slop/SKILL.md
+
+      - name: End-to-end .pptx audit
+        run: python tests/test_pptx_e2e.py
+
+      - name: Accuracy benchmark thresholds
+        run: python bench/run_bench.py --check
+
+      - name: Self-audit (findings appear as PR annotations)
+        run: |
+          python skills/anti-slop-design-system/scripts/audit_slides.py --doc --format github README.md CONTRIBUTING.md
+          python skills/anti-slop-design-system/scripts/audit_ui.py --format github examples/web-unslop/DESIGN.md examples/web-unslop/after.html
+          python skills/pptx-anti-slop/scripts/audit_slides.py --format github examples/pptx-anti-slop/after-antislop.pptx
