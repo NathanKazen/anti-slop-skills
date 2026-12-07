@@ -1,0 +1,13 @@
+# Normalize text to LF in the repository and in every checkout, so sync_shared.py --check
+# compares identical bytes on Windows and Linux.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.pptx binary
+*.potx binary
+*.pdf binary
+*.zip binary
+*.skill binary
+*.xsd text eol=lf
