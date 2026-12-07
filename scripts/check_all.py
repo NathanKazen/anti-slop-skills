@@ -5,6 +5,7 @@ Optional tools (ruff, vale, python-pptx) are used when present and reported as s
 """
 from __future__ import annotations
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -31,6 +32,8 @@ def main() -> int:
     steps = list(STEPS)
     if shutil.which("ruff"):
         steps.insert(0, ("ruff", ["ruff", "check", "."]))
+    elif importlib.util.find_spec("ruff"):
+        steps.insert(0, ("ruff", [sys.executable, "-m", "ruff", "check", "."]))
     else:
         print("skip: ruff not installed")
     env = dict(os.environ, PYTHONUTF8="1")
