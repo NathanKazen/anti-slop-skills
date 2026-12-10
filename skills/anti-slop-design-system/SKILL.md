@@ -1,14 +1,18 @@
 ---
 name: anti-slop-design-system
 description: >-
-  Anti-AI-slop standard AND deterministic gate for visual design, UI code, slides, figures, and
-  technical documentation (English and Indonesian, including EYD V). Use for landing pages, web
-  or mobile apps (React, Next.js, Tailwind, Flutter, React Native), slide decks (.pptx, Marp,
-  Slidev, Beamer), thesis/seminar defenses, scientific posters, journal figures and diagrams
-  (Matplotlib, TikZ, draw.io), learning modules, SOPs, and READMEs. Ships zero-dependency Python
-  gates (audit_ui.py, audit_slides.py, scaffold_design.py) plus Vale YAML rules. Triggers: design,
-  redesign, unslop, audit UI, create slides, paper figures, README, DESIGN.md, desain web,
-  slide sidang, grafik jurnal, modul belajar.
+  Anti-AI-slop standard AND deterministic gate for visual design, UI code, slides, figures,
+  formal documents, and technical documentation (English and Indonesian, including EYD V). One
+  visual direction (palette, type, motif, illustration) carries across web, app, slides, and Word
+  documents through one token file. Use for landing pages, web or mobile apps (React, Next.js,
+  Tailwind, Flutter, React Native), slide decks (.pptx, Marp, Slidev, Beamer), thesis/seminar
+  defenses, scientific posters, journal figures and diagrams (Matplotlib, TikZ, draw.io), Word
+  reports, proposals, official letters and naskah dinas (ANRI 5/2021), skripsi templates,
+  learning modules, SOPs, and READMEs. Ships zero-dependency Python gates and generators
+  (audit_ui.py, audit_slides.py, scaffold_design.py, make_doc_template.py) plus Vale YAML rules.
+  Triggers: design, redesign, unslop, audit UI, create slides, paper figures, Word template,
+  README, DESIGN.md, desain web, slide sidang, grafik jurnal, laporan, surat dinas, templat
+  dokumen, modul belajar.
 ---
 
 # Anti-Slop Design System
@@ -25,7 +29,7 @@ Invoke a focused mode when the task does not need a full build from scratch:
 |---|---|---|
 | `audit` | Review existing UI code, `DESIGN.md`, copy, or slides | Run `audit_ui.py` / `audit_slides.py` + Skeptic Reader Pass; report line-numbered findings (read-only) |
 | `unslop` | Fix an existing vibecoded landing page or app UI | Triage (`07` §2), write 5-line direction, execute 9 passes (`07` §4), re-verify with `audit_ui.py` + Playwright |
-| `scaffold` | Start a new web or app UI without falling into gray + Inter defaults | Run `scaffold_design.py --register <name>` to generate a WCAG-verified `DESIGN.md` or CSS tokens |
+| `scaffold` | Start a new web or app UI, deck, or document without falling into gray + Inter defaults | Run `scaffold_design.py --register <name>` for a WCAG-verified `DESIGN.md`, CSS tokens, or `--format tokens` for the cross-media token file (`08` §3) |
 | `build` | Create a new deck, site, app, journal figure, or docs page | Full 4-stage workflow below (Frame -> Copy & Gate -> Contract Build -> Two-Channel QA) |
 | `lint-copy` | Tighten prose, microcopy, READMEs, or slide copy | Trim 20-30% non-informative words (`00` §4), then gate with `audit_slides.py --doc` and Vale |
 
@@ -33,7 +37,7 @@ Invoke a focused mode when the task does not need a full build from scratch:
 
 | Tool | Purpose | Check | Fallback |
 |---|---|---|---|
-| Python 3.8+ | `audit_ui.py`, `audit_slides.py`, `scaffold_design.py` (stdlib only) | `python --version` | Required for deterministic gates |
+| Python 3.8+ | `audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, `make_doc_template.py` (stdlib only) | `python --version` | Required for deterministic gates |
 | Vale 3.x (optional) | Lint bilingual slop phrases from `config/AntiSlop/` | `vale --version` | `audit_slides.py --doc` and `audit_ui.py` read the exact same `config/AntiSlop/*.yml` rules |
 | LibreOffice + Poppler | Render PPTX/PDF to PNG and verify embedded fonts | `soffice --version`, `pdftoppm -v` | Use `pptx-anti-slop/scripts/render_slides.py`; report if visual deck QA was skipped |
 | Playwright (MCP or CLI) | Capture desktop (1440x900) and mobile (390x844) renders | `npx playwright --version` | Use available browser tool or report unverified viewports honestly |
@@ -42,7 +46,7 @@ Never claim a channel was verified unless you actually ran it and inspected the 
 
 ## 1. Context Routing
 
-Always read `references/00-cognitive-editorial-core.md`. Read `references/06-typography.md` whenever an artifact requires font selection. Read `references/07-unslop-ui.md` for web and app UI audits, unslopping, and final pre-handoff sweeps. Read `references/evidence-map.md` before calling a rule research-backed in a report or a reply. Then load **one** primary domain module:
+Always read `references/00-cognitive-editorial-core.md`. Read `references/06-typography.md` whenever an artifact requires font selection. Read `references/07-unslop-ui.md` for web and app UI audits, unslopping, and final pre-handoff sweeps. Read `references/08-visual-direction.md` for every artifact people look at (web, app, slides, documents, posters): it turns one direction into backgrounds, motifs, illustration, and photography per medium. Read `references/evidence-map.md` before calling a rule research-backed in a report or a reply. Then load **one** primary domain module:
 
 | Domain | Request signals | Primary module |
 |---|---|---|
@@ -51,6 +55,7 @@ Always read `references/00-cognitive-editorial-core.md`. Read `references/06-typ
 | Presentation | slide deck, `.pptx`, thesis/dissertation defense, seminar, conference talk, poster | `references/03-academic-presentation.md` |
 | Journal Graphics | paper figure, benchmark plot, TikZ, Matplotlib, architecture diagram, PRISMA, CONSORT | `references/04-journal-graphics.md` |
 | Docs & Learning | learning module, LMS, training material, SOP, playbook, README, system docs | `references/05-docs-learning.md` |
+| Formal Documents | Word/PDF report, proposal, official letter, naskah dinas, memo, skripsi or tesis template | `references/09-formal-documents.md` |
 
 Routing rules:
 1. **Route by consumption medium, not noun.** A chart projected during a defense follows `03`. The same chart in a journal manuscript follows `04`. A web dashboard chart follows `01`.
@@ -69,7 +74,8 @@ This skill owns the information contract, copy gate, and final QA. Visual constr
 | Context | Stage 3 Companion | Stage 4 Verification |
 |---|---|---|
 | Web and app | `scaffold_design.py` for `DESIGN.md`; `unslop` / `frontend-design` / `impeccable` / `ui-ux-pro-max` / `shadcn` MCP (one aesthetic lead per artifact; reject default purple gradients or retired fonts from `06` §8) | `audit_ui.py` + Playwright 1440x900 and 390x844 |
-| PPTX and posters | `pptx-anti-slop` (preferred over built-in `pptx` whenever available), `scientific-slides`, `pptx-posters`, `latex-posters` | `audit_slides.py` + `validate.py` + `render_slides.py` PNGs + font report |
+| PPTX and posters | `scaffold_design.py --format tokens`, then `pptx-anti-slop` `kit.js` with those tokens (preferred over built-in `pptx` whenever available), `scientific-slides`, `pptx-posters`, `latex-posters` | `audit_slides.py` + `validate.py` + `render_slides.py` PNGs + font report |
+| Word and PDF documents | `make_doc_template.py` from the same tokens, then `docx` skill, python-docx, docx-js, or Pandoc `--reference-doc` | `validate.py`, `soffice --convert-to pdf` + page PNGs, `pdffonts`, Word accessibility checker |
 | Journal figures & diagrams | `tikz-academic`, `scientific-visualization`, `drawio` MCP | `pdftoppm -r 150`, `pdffonts`, `-gray` grayscale check |
 | Typography selection | `typography-expert` for extended catalog; cross-check against `06` §8 retired defaults | `render_slides.py`, `pdffonts`, `document.fonts.check()` |
 
@@ -91,11 +97,11 @@ PAGE SCOPE   : (web/app) <each non-overview route -> 1 primary goal -> required 
 STRUCTURE    : <SCQA | slide-by-slide headline + labeled blocks | task flow | Diataxis page type>
 DATA SHAPE   : <raw data> -> <visual form> because <encoding reason>
 TYPOGRAPHY   : register <name>; medium <...>; heading / body / mono <...> because <...>; rejected: <defaults>
-DIRECTION    : (web/app) character <2-3 concrete words>; world <...>; moment <1-2 rich areas>; signature <1 detail>
+DIRECTION    : character <2-3 concrete words>; world <place or material>; moment <1-2 rich areas>; signature <1 detail>; motif <08 §5>
 OMITTED      : <deliberately excluded elements and why>
 ```
 
-For multi-page web or app portals, complete `PAGE SCOPE` per route before writing layout code (`01` §4.0). Except for an overview dashboard aggregating multi-signal summaries, assign one primary objective to each page and render only the components strictly required for that objective (for example, a lesson slide page needs only the slide viewer, explanation, and basic unit navigation).
+Write `DIRECTION` for every visual medium, slides and documents included (`08` §2); under a mandatory template it applies to the content moments only. For multi-page web or app portals, complete `PAGE SCOPE` per route before writing layout code (`01` §4.0). Except for an overview dashboard aggregating multi-signal summaries, assign one primary objective to each page and render only the components strictly required for that objective (for example, a lesson slide page needs only the slide viewer, explanation, and basic unit navigation).
 
 ### Stage 2: Write Plain Copy, Trim 20-30%, and Run Deterministic Gates
 
@@ -137,6 +143,7 @@ Rule tiers, measured in the repository's `bench/RESULTS.md`:
 | Slides / Posters | Headline phrase titles, zero subtitle lines, word budget passed Stage 2, embedded speaker notes | `pptx-anti-slop` (PptxGenJS / python-pptx), Marp, Beamer (`03` §8) |
 | Figures / Diagrams | Target journal column width, matching manuscript font, Okabe-Ito palette | Matplotlib/Seaborn, TikZ, draw.io (`04` §7) -> vector PDF/SVG |
 | Docs | Explicit Diataxis page label (`05` §1) | Markdown or static docs site |
+| Formal documents | Governing regulation or guide named; styles for every heading, caption, and list (`09` §1) | `make_doc_template.py` -> Word, python-docx, docx-js, Pandoc |
 
 ### Stage 4: Two-Channel Verification
 
@@ -148,6 +155,7 @@ Rule tiers, measured in the repository's `bench/RESULTS.md`:
 | PPTX | `pptx-anti-slop/scripts/render_slides.py deck.pptx` | Clipped/shrunk text, arrow collisions, margin leaks, chart labels < 18 pt, font substitution warnings |
 | Figures | Compile PDF -> `pdftoppm -png -r 150 fig.pdf render/fig` & `pdffonts fig.pdf` | Embedded fonts (`emb = yes`), readability at print column width, grayscale distinction (`-gray`) |
 | Docs | Markdown/HTML preview | Heading hierarchy, single callouts, runnable code snippets |
+| Word / PDF documents | `soffice --headless --convert-to pdf` -> `pdftoppm -png -r 60` + `pdffonts` | Margins and paper per regulation, caption placement, table rules, header/footer fields, font embedding |
 
 Open every rendered PNG and log exact defects with locations (e.g., `"slide 4: y-axis label clipped"`).
 
@@ -155,7 +163,7 @@ Open every rendered PNG and log exact defects with locations (e.g., `"slide 4: y
 Act as a skeptical first-time reader or examiner with zero project context:
 1. **5-second message:** What primary claim lands in the first 5 seconds? Does it match `GOAL`?
 2. **Re-read traps:** Which sentence or visual forces a second read, and where?
-3. **Decorative/AI tells:** What looks ornamental or machine-generated (`00` §2, `07` §5)?
+3. **Decorative/AI tells:** What looks ornamental or machine-generated (`00` §2, `07` §5)? Does the visual direction survive a topic swap (`08` §10)?
 4. **Examiner / buyer objection:** What is the sharpest first question they will ask, and which slide/section answers it?
 
 **C. Paraphrase Pass (the gates are a lexical floor).** Regex rules catch known phrases; on the repository's frozen set of paraphrased slop they flag only a small fraction (`bench/RESULTS.md`). Read every headline, lead sentence, and CTA once more and ask:

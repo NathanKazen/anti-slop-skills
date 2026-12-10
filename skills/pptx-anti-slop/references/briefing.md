@@ -77,6 +77,8 @@ Optional. One sentence at the bottom of a slide that tells the audience what the
 - **Screenshots** of a report, dashboard, or news page: crop to the part that proves the claim, and write the source and capture date under it.
 - **Photos of people:** name and role in the caption, plus the photo credit.
 - **No decorative art:** stock photos, isometric illustrations, and icon circles add no evidence. A diagram that shows a mechanism (attack path, approval flow) is evidence; draw it.
+- **Drawn in the deck's style:** `kit.illustration()` with `D.art` keeps one stroke weight and the token colors; one small mechanism drawing above each case block works well (anti-slop-design-system `08` §6).
+- **Anchors:** a dark cover, section dividers, one big-number slide, and a closing ask give a long briefing its rhythm (`kit.cover`, `kit.section`, `kit.bigNumber`); content slides stay light.
 
 ## 8. Sensitive Data
 

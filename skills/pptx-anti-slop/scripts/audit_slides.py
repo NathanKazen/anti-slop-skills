@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_RULES_DIR = SKILL_DIR / "config" / "AntiSlop"
 STYLE_NAME = "AntiSlop"
@@ -1015,6 +1015,7 @@ class Slide:
     charts: int = 0
     diagrams: int = 0
     codes: int = 0
+    stats: int = 0                                   # PPTX: angka besar (>= 60 pt) sebagai bukti, mis. slide angka besar
     connectors: int = 0
     shapes: int = 0
     hidden: bool = False
@@ -1036,7 +1037,7 @@ class Slide:
 
     @property
     def evidence(self) -> int:
-        return self.images + self.charts + self.diagrams + self.codes + len(self.tables) + self.blocks
+        return self.images + self.charts + self.diagrams + self.codes + len(self.tables) + self.blocks + self.stats
 
     @property
     def body_words(self) -> int:
@@ -1571,6 +1572,9 @@ def _card_grid(boxes: List[Tuple[int, int, int, int]], width: int, height: int) 
     return False
 
 
+STAT_RE = re.compile(r"[<>~±+-]?\d[\d.,]*\s*(?:%|x|×|kali|juta|miliar|ribu|[KMB]|million|billion)?")
+
+
 def _shape_font_size(shape: ET.Element) -> Optional[float]:
     sizes = []
     for el in shape.iter():
@@ -1849,6 +1853,8 @@ def parse_pptx(path: Path) -> List[Slide]:
 
         if tree is not None:
             _walk_shapes(tree, visit)
+        # Satu angka besar (>= 60 pt) adalah bukti visual (slide angka besar, KPI); pembandingnya dicek ORPHAN-METRIC.
+        slide.stats = sum(1 for _box, _ph, txt, _n, size in text_shapes if size and size >= 60 and STAT_RE.fullmatch(txt.strip()))
         if not slide.title:
             found = _infer_title(records, slide_w, slide_h)
             if found is not None:

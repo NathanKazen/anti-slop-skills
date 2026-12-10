@@ -74,8 +74,8 @@ Open your coding agent in any repository and paste one prompt:
 
 | Layer | Component | What It Enforces |
 |---|---|---|
-| **1. Research Core** | `references/00` to `07`, `evidence-map.md` | Cognitive Load Theory (Sweller), Multimedia Learning (Mayer), Graphical Perception (Tufte, Cleveland & McGill), Information Foraging (Pirolli & Card, NN/g), assertion-evidence slides (Alley, Garner), excess-vocabulary studies (Kobak, Liang), Gopen-Swan/Minto/Toulmin, Diataxis |
-| **2. Scaffolding** | `scaffold_design.py` | Generates WCAG-checked Light & Dark `DESIGN.md` token contracts and CSS variables from 8 curated typography/palette registers |
+| **1. Research Core** | `references/00` to `09`, `evidence-map.md` | Cognitive Load Theory (Sweller), Multimedia Learning (Mayer), Graphical Perception (Tufte, Cleveland & McGill), Information Foraging (Pirolli & Card, NN/g), assertion-evidence slides (Alley, Garner), excess-vocabulary studies (Kobak, Liang), Gopen-Swan/Minto/Toulmin, Diataxis |
+| **2. Scaffolding** | `scaffold_design.py`, `make_doc_template.py`, `kit.js` | Generates WCAG-checked Light & Dark `DESIGN.md` token contracts, CSS variables, and one cross-media token file from 8 curated registers; the same tokens style slide decks (dark anchors, motif, vector illustration) and Word templates (reports, naskah dinas per ANRI 5/2021, theses) |
 | **3. Deterministic Gates** | `audit_ui.py`, `audit_slides.py`, `config/AntiSlop/*.yml` | Scans HTML, CSS/SCSS, JSX/TSX, Vue, Svelte, Astro, Dart, `.pptx`, Marp `.md`, Beamer `.tex`, and prose against 14 bilingual EN/ID rules, EYD V spelling, and structural heuristics |
 | **4. Visual & Skeptic QA** | `validate.py`, `render_slides.py`, Playwright | Validates OOXML XSD schemas, exports slide PNGs with `pdffonts` substitution warnings, checks 1440/390 overflow, and runs the Skeptic and Paraphrase passes |
 
@@ -244,6 +244,11 @@ python skills/anti-slop-design-system/scripts/scaffold_design.py --list
 python skills/anti-slop-design-system/scripts/scaffold_design.py \
   --register warm-editorial --product "EmberAI" --out DESIGN.md
 
+# 1b. One token file for slides and documents, then a Word template from it
+python skills/anti-slop-design-system/scripts/scaffold_design.py --register technical-precision \n  --format tokens --motif circuit --world "security operations room" --out design-tokens.json
+python skills/anti-slop-design-system/scripts/make_doc_template.py --kind report --tokens design-tokens.json --out report.docx
+python skills/anti-slop-design-system/scripts/make_doc_template.py --kind letter --out surat-dinas.docx
+
 # 2. Audit Web/App UI code and DESIGN.md contrast ratios
 python skills/anti-slop-design-system/scripts/audit_ui.py DESIGN.md src/
 
@@ -285,7 +290,7 @@ anti-slop-skills/
 │   ├── sync_shared.py                   # Keeps shared rules & audit_slides.py identical
 │   └── package_skills.py                # Builds .skill and .zip bundles into dist/
 ├── skills/
-│   ├── anti-slop-design-system/         # SKILL.md, references/00..07 + evidence-map, config/, scripts/
+│   ├── anti-slop-design-system/         # SKILL.md, references/00..09 + evidence-map, config/, scripts/
 │   └── pptx-anti-slop/                  # SKILL.md, LICENSE.txt, config/, scripts/office/
 ├── tests/                               # Titles, v1.1 rules, UI/scaffold, pptx end-to-end, Vale parity
 ├── CHANGELOG.md
@@ -298,7 +303,7 @@ anti-slop-skills/
 
 ## Dependencies and Security
 
-- **Zero-network Python stdlib core:** `audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, `sync_shared.py`, and `tests/` use the **Python 3.8+ standard library only**, make zero network calls, and emit zero telemetry. CI runs them on Ubuntu and Windows from Python 3.8 to 3.13.
+- **Zero-network Python stdlib core:** `audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, `make_doc_template.py`, `sync_shared.py`, and `tests/` use the **Python 3.8+ standard library only**, make zero network calls, and emit zero telemetry. CI runs them on Ubuntu and Windows from Python 3.8 to 3.13.
 - **Optional external tools:** `python-pptx`, `Pillow`, `defusedxml`, `lxml` for `pptx-anti-slop` XML utilities (`validate.py` needs Python 3.10+); `LibreOffice` + `Poppler` for PPTX rendering and `pdffonts`; `Vale 3.x` (CI checks that Vale and `audit_slides.py` report the same hits); `Playwright` for browser screenshots.
 - **Benchmark only:** `bench/` reads its corpora from local files. The build scripts that fetched them from arXiv, Wikipedia, and Hugging Face are kept for reproducibility and are never run by the skills.
 

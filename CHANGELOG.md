@@ -4,7 +4,7 @@ All notable changes to this repository. Versions follow [Semantic Versioning](ht
 
 ## [1.2.0] - 2026-12-10
 
-This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules.
+This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules. It also carries the design system's visual direction beyond web and app: one token file now sets the palette, fonts, motif, and illustration style of slides and Word documents too.
 
 ### Added
 
@@ -17,6 +17,12 @@ This release adds institutional briefings (public lectures, leadership and onboa
   - New warnings: `FONT-SMALL` (below `--min-font`, default 12 pt, scaled to slide width), `OFF-CANVAS`, `MARKUP-LEFTOVER` (`**`, `==`, `^^`, `!!` left in text), `MANUAL-BULLET` (typed bullet characters), `SOURCE-MISSING` (chart, table, or figures with units and no `Sumber:`/`Source:` line), and `CHART-LOCALE` (Indonesian slide with a native data label format that prints `1,650`).
   - The optional takeaway band is checked: `TAKEAWAY-LONG` (over 20 words), `TAKEAWAY-VAGUE` (info, no number), and `TAKEAWAY-POSITION` (upper half of the slide).
   - A phrase split over two lines of one text box is scanned as one phrase.
+- `anti-slop-design-system/references/08-visual-direction.md`: one direction brief for every medium (web, app, slides, documents, posters); tokens-to-medium table; backgrounds and dark anchors; motifs drawn from the subject's world; the illustration ladder (chart, diagram, photo, concept object), one style and one stroke weight per artifact, retired illustration defaults, and license notes; photography; rhythm; a template-swap check for visuals.
+- `anti-slop-design-system/references/09-formal-documents.md`: anatomy shared by human-made formal templates (styles, front matter, numbered headings, rule-only tables with captions above, figures with captions below, page furniture); paper typography defaults; Peraturan ANRI 5/2021 values for naskah dinas (paper, font, margins, page numbers, with article numbers); skripsi conventions; taste inside a formal document.
+- `anti-slop-design-system/scripts/make_doc_template.py` (stdlib): styles-first `.docx` templates for `report`, `letter` (naskah dinas korespondensi: A4, Arial 12), `regulation` (F4, Bookman Old Style 12), `thesis`, and `memo`, with numbered headings, caption and source-line styles, a rule-only table style, first-page letterhead, table-of-contents field, and page X of Y; fonts and accent come from the tokens.
+- `scaffold_design.py --format tokens`: the `anti-slop-tokens/1` JSON file (light and dark palettes, Okabe-Ito data colors, web, slide, and document font pairs, motif, illustration style and stroke, and the direction lines) read by `kit.js` and `make_doc_template.py`. `--motif`, `--character`, `--world`, `--moment`, `--signature` fill it.
+- `kit.js` reads the tokens: light content slides, dark anchor layouts (`cover`, `section`, `bigNumber`, `photo` with scrim and credit) carrying the motif, `illustration()` and `art` helpers for vector drawings in one stroke weight, recoloring of imported SVG, real PNG fallbacks for SVG when `sharp` is installed, layout types for cover and section slides, and a warning after more than five content slides in a row.
+- `audit_slides.py` 2.3.0 counts one big number (60 pt or larger) as visual evidence, so a big-number slide with its comparator no longer reads as `NO-EVIDENCE`.
 - `FalseContrast` catches slogan closers (`bukan pilihan, tapi keharusan`, `is no longer an option but`); `InflatedFuzz` catches `bukan lagi pilihan` and `no longer a luxury`.
 
 ### Fixed

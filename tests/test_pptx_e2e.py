@@ -154,6 +154,21 @@ def build_briefing(path: Path, fixed: bool) -> None:
 fails = 0
 
 
+
+def build_big_number(path: Path, size: int) -> None:
+    """Cover plus one big-number slide: the number at `size` pt with its comparator underneath."""
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
+    prs.slides.add_slide(prs.slide_layouts[0]).shapes.title.text = "Ruang Siber sebagai Medan Perang"
+    s = prs.slides.add_slide(prs.slide_layouts[5])
+    s.shapes.title.text = "Notifikasi 2024 tanpa Penanganan"
+    _box(s, 0.6, 1.7, 12, 2.6, ["574"], size)
+    _box(s, 0.6, 4.5, 8, 1.5, ["notifikasi belum ditangani pada 2024",
+                               "dari 1.367 notifikasi; respons naik dari 9% (2022) ke 58% (2024)"], 20)
+    s.notes_slide.notes_text_frame.text = BRIEF_NOTES
+    prs.save(str(path))
+
+
 def expect(name, got, must=(), must_not=()):
     global fails
     missing = [c for c in must if c not in got]
@@ -197,6 +212,12 @@ with tempfile.TemporaryDirectory() as td:
                  "SOURCE-MISSING", "TAKEAWAY-LONG", "TAKEAWAY-VAGUE", "TAKEAWAY-POSITION", "PHRASE",
                  "DECK-LIMITATION", "DECK-STATS"}
     expect("briefing fixed", fixed, must_not=[f for f in fixed if f[1] in new_codes or f[0] == "ERROR"])
+    build_big_number(td / "big.pptx", 120)
+    build_big_number(td / "small.pptx", 40)
+    expect("big number counts as evidence", codes(td / "big.pptx", deck_type="briefing"),
+           must_not=[("WARNING", "NO-EVIDENCE")])
+    expect("small number is not evidence", codes(td / "small.pptx", deck_type="briefing"),
+           must=[("WARNING", "NO-EVIDENCE")])
     academic = codes(td / "brief_fixed.pptx")
     expect("academic deck type keeps limitation check", academic, must=[("WARNING", "DECK-LIMITATION")])
 
