@@ -220,8 +220,9 @@ def _baseline_rows(res: dict, base: dict) -> list:
     now, before = res["titles"]["detector_any"], base["titles"]["detector_any"]
     L.append(row("`TITLE-SENTENCE` precision / recall", "%s / %s" % (pct(now["precision"]), pct(now["recall"])),
                  "%s / %s" % (pct(before["precision"]), pct(before["recall"]))))
-    L += ["", "`UI-DEFAULT-ACCENT` is new in this release, so its baseline recall is 0 by construction.", ""]
-    return L
+    if not base["ui"]["per_code"].get("UI-DEFAULT-ACCENT", {}).get("recall"):
+        L += ["", "`UI-DEFAULT-ACCENT` is new in this release, so its baseline recall is 0 by construction."]
+    return L + [""]
 
 
 def render(res: dict, version: str, base: dict = None) -> str:

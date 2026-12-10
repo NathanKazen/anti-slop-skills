@@ -251,6 +251,10 @@ python skills/anti-slop-design-system/scripts/audit_ui.py DESIGN.md src/
 python skills/anti-slop-design-system/scripts/audit_slides.py --doc README.md
 python skills/pptx-anti-slop/scripts/audit_slides.py deck.pptx
 python skills/pptx-anti-slop/scripts/audit_slides.py --title-style assertion deck.pptx
+python skills/pptx-anti-slop/scripts/audit_slides.py --deck-type briefing deck.pptx   # lectures, leadership briefings
+
+# 3b. Summarize an institution's reference deck before matching its house style
+python skills/pptx-anti-slop/scripts/analyze_deck.py reference.pptx
 
 # 4. Validate OOXML schema and render slides with font-substitution check
 python skills/pptx-anti-slop/scripts/office/validate.py deck.pptx

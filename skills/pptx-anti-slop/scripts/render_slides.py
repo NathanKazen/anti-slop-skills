@@ -76,17 +76,97 @@ def _norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
+_A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
+_P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+
+
+def _run_faces(root, skip_placeholders: bool):
+    """(explicit run typefaces, True if some visible run inherits its font) for one part."""
+    faces, inherits = set(), False
+    shapes = [root] if not skip_placeholders else [
+        sp for sp in root.iter(f"{_P}sp") if sp.find(f"{_P}nvSpPr/{_P}nvPr/{_P}ph") is None]
+    for shape in shapes:
+        for run in list(shape.iter(f"{_A}r")) + list(shape.iter(f"{_A}fld")):
+            t = run.find(f"{_A}t")
+            if t is None or not (t.text or "").strip():
+                continue
+            latin = run.find(f"{_A}rPr/{_A}latin")
+            face = latin.get("typeface", "") if latin is not None else ""
+            if face and not face.startswith("+"):
+                faces.add(face)
+            else:
+                inherits = True
+    return faces, inherits
+
+
+_C = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+
+
+def _chart_faces(root) -> set:
+    """Typefaces of chart text that is drawn: skips deleted axes and data labels that show nothing."""
+    faces = set()
+
+    def hidden(el) -> bool:
+        tag = el.tag.replace(_C, "")
+        if tag in ("catAx", "valAx", "dateAx", "serAx"):
+            d = el.find(f"{_C}delete")
+            return d is not None and d.get("val") in ("1", "true")
+        if tag in ("dLbls", "dLbl"):
+            shows = [el.find(f"{_C}{k}") for k in ("showVal", "showCatName", "showSerName", "showPercent")]
+            return not any(s is not None and s.get("val") in ("1", "true") for s in shows)
+        return False
+
+    def walk(el) -> None:
+        if hidden(el):
+            return
+        if el.tag == f"{_A}latin":
+            face = el.get("typeface", "")
+            if face and not face.startswith("+"):
+                faces.add(face)
+        for child in el:
+            walk(child)
+
+    walk(root)
+    return faces
+
+
 def requested_fonts(deck: Path) -> set:
-    """Latin typefaces the deck asks for: theme major/minor fonts and explicit run fonts."""
-    found = set()
+    """Latin typefaces that visible text uses.
+
+    Explicit run fonts on slides, charts, and non-placeholder layout/master text always count.
+    Theme major/minor fonts and placeholder defaults count only when some run inherits its
+    font, so a theme font no text uses (pptxgenjs leaves Calibri in the theme) raises no warning.
+    """
+    from xml.etree import ElementTree as ET  # parsing the user's own deck, stdlib is enough
+
+    found, defaults, inherits = set(), set(), False
     with zipfile.ZipFile(deck) as z:
         for n in z.namelist():
-            if re.match(r"ppt/(theme/theme\d+|slides/slide\d+|slideLayouts/slideLayout\d+|slideMasters/slideMaster\d+)\.xml$", n):
-                xml = z.read(n).decode("utf-8", "replace")
-                for face in re.findall(r'<a:latin\b[^>]*\btypeface="([^"]+)"', xml):
-                    if face and not face.startswith("+"):
-                        found.add(face)
-    return found
+            if not n.endswith(".xml"):
+                continue
+            slide = re.match(r"ppt/slides/slide\d+\.xml$", n)
+            frame = re.match(r"ppt/(slideLayouts/slideLayout|slideMasters/slideMaster)\d+\.xml$", n)
+            chart = re.match(r"ppt/charts/chart\d+\.xml$", n)
+            theme = re.match(r"ppt/theme/theme\d+\.xml$", n)
+            if not (slide or frame or chart or theme):
+                continue
+            xml = z.read(n)
+            if theme or frame:
+                text = xml.decode("utf-8", "replace")
+                defaults |= {f for f in re.findall(r'<a:latin\b[^>]*\btypeface="([^"]+)"', text)
+                             if f and not f.startswith("+")}
+            if theme:
+                continue
+            root = ET.fromstring(xml)
+            if chart:
+                faces = _chart_faces(root)
+                found |= faces
+                inherits |= not faces and root.find(f".//{_A}defRPr") is not None
+                continue
+            faces, inh = _run_faces(root, skip_placeholders=bool(frame))
+            found |= faces
+            inherits |= inh
+    return found | defaults if inherits else found
 
 
 def rendered_fonts(pdf: Path) -> set:

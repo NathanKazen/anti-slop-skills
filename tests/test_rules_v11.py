@@ -84,9 +84,22 @@ for text, rule in (("This comprehensive, holistic, and pivotal framework is cruc
                    ("Bukan sekadar aplikasi, melainkan solusi.", "AntiSlop.FalseContrast"),
                    ("Delve into the tapestry of modern cryptography.", "AntiSlop.InflatedFuzz"),
                    ("Our tool goes beyond simple scanning to transform how you work.", "AntiSlop.InflatedFuzz"),
-                   ("Dalam era yang serba cepat ini, keamanan menjadi prioritas.", "AntiSlop.ThroatClearing")):
+                   ("Dalam era yang serba cepat ini, keamanan menjadi prioritas.", "AntiSlop.ThroatClearing"),
+                   # v1.2 slogan closers
+                   ("Keamanan siber bukan pilihan, tapi mandatory investment.", "AntiSlop.FalseContrast"),
+                   ("Literasi digital bukan lagi sekadar pilihan, melainkan keharusan.", "AntiSlop.FalseContrast"),
+                   ("Security is no longer an option but a necessity.", "AntiSlop.FalseContrast"),
+                   ("Zero trust is not a luxury, but a baseline.", "AntiSlop.FalseContrast"),
+                   ("Pelatihan ini bukan lagi pilihan bagi pegawai baru.", "AntiSlop.InflatedFuzz"),
+                   ("For banks, encryption is no longer a luxury.", "AntiSlop.InflatedFuzz")):
     got = prose(text)
     check("slop is an error: " + text[:40], ("ERROR", rule) in got, got)
+# factual uses of "pilihan" / "option" stay clean
+for text in ("Opsi B bukan pilihan default, tetapi bisa diaktifkan di pengaturan.",
+             "Pilihan algoritme bergantung pada panjang kunci.",
+             "This flag is not an option in version 2; use --mode instead."):
+    got = prose(text)
+    check("factual option sentence is not an error: " + text[:40], not any(s == "ERROR" for s, _ in got), got)
 
 # --- Titles ---------------------------------------------------------------------------------------
 for t in ("How Much Data Do We Need", "RQ1 How Does Performance Vary", "Bagaimana Audit Dimulai", "Apa itu Ethical Hacking?"):

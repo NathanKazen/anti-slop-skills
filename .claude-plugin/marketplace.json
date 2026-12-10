@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Bilingual (EN + ID EYD V) anti-AI-slop gates for 5 mediums: hue-based gradient detection across CSS, Tailwind, JSX, and Flutter, WCAG contrast math, 8-register DESIGN.md scaffolding, OOXML/pdffonts QA, 14 tiered Vale rules, and a published accuracy benchmark.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "pptx-anti-slop",
-      "description": "Anti-AI-slop PowerPoint (.pptx/.potx) skill: 2-6 word headline titles (or --title-style assertion), zero subtitle lines, Okabe-Ito native charts, speaker notes, OOXML XSD checks, and PNG font QA.",
+      "description": "Anti-AI-slop PowerPoint (.pptx/.potx) skill: 2-6 word headline titles (or --title-style assertion), zero subtitle lines, Okabe-Ito native charts, a slide-part kit, briefing decks with source and takeaway checks, speaker notes, OOXML XSD checks, and PNG font QA.",
       "source": "./",
       "strict": false,
       "skills": [

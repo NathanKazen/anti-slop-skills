@@ -2,6 +2,31 @@
 
 All notable changes to this repository. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-10
+
+This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules.
+
+### Added
+
+- `pptx-anti-slop/scripts/kit.js`: slide parts for `pptxgenjs` on `LAYOUT_WIDE`. Titles go into the layout's title placeholder; `bar()` draws one highlighted bar, an average line, event marks, and value labels in the deck's number format (`1.650` for Indonesian); `kpi()` refuses a value without a comparator; `takeaway()` and `source()` name their shapes so the audit can check them; `save()` applies the theme and removes ZIP folder entries that OneDrive and SharePoint reject.
+- `pptx-anti-slop/references/briefing.md`: briefing arc, source ledger and source order, chart storytelling, emphasis, the optional bottom takeaway band, evidence visuals, sensitive data, Indonesian number format, and the house-template habits to fix.
+- `pptx-anti-slop/scripts/analyze_deck.py`: house-style summary of a reference deck (size, theme fonts and colors, fonts and sizes in use, layouts, words per slide).
+- `audit_slides.py` 2.2.0:
+  - `--deck-type briefing` skips `DECK-LIMITATION` and `DECK-STATS`, which only make sense for research talks.
+  - On `.pptx`, a title typed into a plain text box is found from its position and size, so the title checks run on it. `TITLE-PLACEHOLDER` (warning) asks for the real placeholder that screen readers and the outline view use.
+  - New warnings: `FONT-SMALL` (below `--min-font`, default 12 pt, scaled to slide width), `OFF-CANVAS`, `MARKUP-LEFTOVER` (`**`, `==`, `^^`, `!!` left in text), `MANUAL-BULLET` (typed bullet characters), `SOURCE-MISSING` (chart, table, or figures with units and no `Sumber:`/`Source:` line), and `CHART-LOCALE` (Indonesian slide with a native data label format that prints `1,650`).
+  - The optional takeaway band is checked: `TAKEAWAY-LONG` (over 20 words), `TAKEAWAY-VAGUE` (info, no number), and `TAKEAWAY-POSITION` (upper half of the slide).
+  - A phrase split over two lines of one text box is scanned as one phrase.
+- `FalseContrast` catches slogan closers (`bukan pilihan, tapi keharusan`, `is no longer an option but`); `InflatedFuzz` catches `bukan lagi pilihan` and `no longer a luxury`.
+
+### Fixed
+
+- `render_slides.py` warned about theme fonts no text uses (pptxgenjs leaves Calibri in the theme) and about fonts of hidden chart labels. It now reports only fonts that visible text uses.
+
+### Measured
+
+- The new phrase patterns add no false failures on the human corpora: EN abstracts stay at 2.8% and ID paragraphs at 1.9% (`bench/RESULTS.md` §0, baseline v1.1.0). Vale and the Python scanner agree on the new sentences (63 shared hits, 0 one-sided).
+
 ## [1.1.0] - 2026-12-07
 
 This release answers an external review that scored gate accuracy 4/10 and research grounding 5/10. Every change below is measured in `bench/RESULTS.md` against v1.0.0 on the same data.

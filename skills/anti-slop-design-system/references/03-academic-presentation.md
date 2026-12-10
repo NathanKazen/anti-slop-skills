@@ -1,6 +1,6 @@
 # 03 · Academic & Technical Presentations: Defenses, Seminars, Conferences & Posters
 
-Read after `00` when artifacts are projected while spoken (slides) or read standing 1-2 m away (posters). Charts inside slides borrow encoding and annotation rules from `04` §2-§3 while inheriting font sizes and colors from this file.
+Read after `00` when artifacts are projected while spoken (slides) or read standing 1-2 m away (posters). Charts inside slides borrow encoding and annotation rules from `04` §2-§3 while inheriting font sizes and colors from this file. Institutional briefings, public lectures, and leadership decks (`paparan pimpinan`, `kuliah umum`) use the arc, source ledger, and takeaway band in the `pptx-anti-slop` skill's `references/briefing.md`, and run the gate with `--deck-type briefing`.
 
 ## Contents
 
