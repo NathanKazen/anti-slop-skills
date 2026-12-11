@@ -71,6 +71,20 @@ This table names the source behind each rule and how strongly the source support
 | `di`/`ke` as prepositions written apart (`di mana`, `ke sana`); `di-` as a verb prefix written attached (`dilakukan`) | EYD V, Kata Depan; Kata Turunan | Official rule with examples | Standard |
 | `Rp5.000,00` and `5%` without a space | EYD V, Angka dan Bilangan examples | Official examples | Standard |
 
+## Motion and Video (`10`)
+
+| Rule | Source | What the source shows | Strength |
+|---|---|---|---|
+| Short moves, decelerating arrivals, accelerating exits, little overshoot, transforms over fades, hard cuts on motion, 0.6-1.4 s end hold | `motionmaxxing` frame-by-frame analysis (53 moments, 4,288 moves) | Counts of what professional motion pieces do; no test of viewer response | Corpus |
+| Page chrome, typed headlines, and slide layouts in motion read as generated | `motionmaxxing` slop list; `unslop` catalog | Catalogued as frequent in generated motion; not measured on viewers | Expert (catalog) |
+| On-screen text and close or medium framing | Ling et al. (2022), 400 TikTok videos | Text on screen and shot scale were associated with views; follower count was the strongest predictor | Corpus (correlational) |
+| Hook with a high-arousal question or claim | Berger & Milkman (2012) | Content evoking awe, anger, or anxiety was shared more than low-arousal content | Corpus (correlational, news articles) |
+| Keep on-screen text to key words when narration runs | Mayer (2021), redundancy principle | Narration plus identical on-screen text lowers retention | Experimental |
+| 5% graphics-safe margin in 16:9 | EBU R 95 | Broadcast safe-area recommendation | Standard |
+| Vertical text safe zone x 60-940, y 280-1540 at 1080x1920 | Platform interface overlays (captions, top bar, action buttons) | House measurement of where interface elements sit; changes with app versions | Convention |
+| About -14 LUFS integrated, true peak at or below -1 dBTP | Common streaming and social normalization targets | Practitioner target; platforms do not publish one shared figure | Expert |
+| Reading time of 1 s plus about 0.3 s per word on screen | House rule | Check with a first-time viewer | Convention |
+
 ## Source Links
 
 Full citations with DOIs are in `00-cognitive-editorial-core.md` §8. EYD V rules: https://ejaan.kemendikdasmen.go.id. WCAG 2.2: https://www.w3.org/TR/WCAG22/. Benchmark method and numbers: `bench/README.md` and `bench/RESULTS.md` in the repository.

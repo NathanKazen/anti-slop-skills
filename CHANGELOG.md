@@ -2,9 +2,9 @@
 
 All notable changes to this repository. Versions follow [Semantic Versioning](https://semver.org/).
 
-## [1.2.0] - 2026-12-10
+## [1.2.0] - 2026-12-11
 
-This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules. It also carries the design system's visual direction beyond web and app: one token file now sets the palette, fonts, motif, and illustration style of slides and Word documents too.
+This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules. It also carries the design system's visual direction beyond web and app: one token file now sets the palette, fonts, motif, and illustration style of slides and Word documents too. Video is the sixth medium: a reference module, a seekable HTML runtime with a parallel Chrome renderer, and an MP4 gate.
 
 ### Added
 
@@ -23,6 +23,10 @@ This release adds institutional briefings (public lectures, leadership and onboa
 - `scaffold_design.py --format tokens`: the `anti-slop-tokens/1` JSON file (light and dark palettes, Okabe-Ito data colors, web, slide, and document font pairs, motif, illustration style and stroke, and the direction lines) read by `kit.js` and `make_doc_template.py`. `--motif`, `--character`, `--world`, `--moment`, `--signature` fill it.
 - `kit.js` reads the tokens: light content slides, dark anchor layouts (`cover`, `section`, `bigNumber`, `photo` with scrim and credit) carrying the motif, `illustration()` and `art` helpers for vector drawings in one stroke weight, recoloring of imported SVG, real PNG fallbacks for SVG when `sharp` is installed, layout types for cover and section slides, and a warning after more than five content slides in a row.
 - `audit_slides.py` 2.3.0 counts one big number (60 pt or larger) as visual evidence, so a big-number slide with its comparator no longer reads as `NO-EVIDENCE`.
+- `anti-slop-design-system/references/10-motion-video.md`: frame additions for video (format, sound, hook, beats), silent-first workflow, script and beat table, measured motion habits as runtime defaults, video slop tells, visual direction per beat (recurring object, drifting motif, signature move), type sizes and safe zones for 9:16 and 16:9, sound and loudness, build-stack choice (default runtime, HyperFrames, Remotion, Manim) with license notes, and QA gates.
+- `anti-slop-design-system/scripts/video/`: `runtime.js` (stateless `seek(t)`, eased entries and exits, pre-roll, highlighter signature, sound cues, impact shake, safe-zone probe), `template.html` (three-beat vertical example), `render_video.mjs` (Node 22+, local Chrome/Chromium/Edge over the DevTools protocol, parallel workers, ffmpeg encode in yuv420p TV range, safe-zone report; no npm packages), and `sfx.py` (effects synthesized from cue lists with NumPy).
+- `anti-slop-design-system/scripts/audit_video.py` (stdlib + ffmpeg): `VIDEO-PIXFMT`, `VIDEO-RANGE`, `VIDEO-CODEC`, `VIDEO-SIZE`, `VIDEO-FPS`, `VIDEO-LENGTH`, `VIDEO-STATIC` (identical frames before the end hold), `VIDEO-END-HOLD`, `AUDIO-MISSING`, `AUDIO-PRESENT`, `AUDIO-PEAK`, `AUDIO-LOUDNESS`, and `SAFE-ZONE`; `--sheet` writes a contact sheet; `--format text|github|json`.
+- `tests/test_video.py`: synthetic videos for each gate plus a browser smoke test of the template; `check_all.py` and CI run it.
 - `FalseContrast` catches slogan closers (`bukan pilihan, tapi keharusan`, `is no longer an option but`); `InflatedFuzz` catches `bukan lagi pilihan` and `no longer a luxury`.
 
 ### Fixed

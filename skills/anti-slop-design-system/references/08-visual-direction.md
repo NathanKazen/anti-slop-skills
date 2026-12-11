@@ -168,6 +168,8 @@ Check rhythm on the whole artifact at once: the slide sorter or `thumbnail.py`, 
 | Density | 60-75 characters per line | one task per screen | 60-110 words per slide | 45-90 characters per line |
 | Signature | one detail in components | one detail in the main object | one recurring label style | document number, classification, table style |
 
+Video translates the same decisions per beat: the world becomes a recurring object, the motif drifts behind every beat, and the signature becomes one recurring move (`10-motion-video.md` §5).
+
 ## 10. Checks
 
 1. Swap the topic for another one. If the colors, motif, illustrations, and photos still fit, the direction was never applied (template swap with visuals).

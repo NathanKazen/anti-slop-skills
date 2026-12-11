@@ -21,6 +21,7 @@ STEPS = [
     ("v1.1 rule regressions", PY + ["tests/test_rules_v11.py"]),
     ("UI and scaffold tests", PY + ["tests/test_ui_and_scaffold.py"]),
     ("pptx end-to-end", PY + ["tests/test_pptx_e2e.py"]),
+    ("video gates", PY + ["tests/test_video.py"]),
     ("Vale parity", PY + ["tests/test_vale_parity.py"]),
     ("benchmark thresholds", PY + ["bench/run_bench.py", "--check"]),
     ("README self-audit", PY + ["skills/anti-slop-design-system/scripts/audit_slides.py", "--doc", "README.md",

@@ -4,7 +4,7 @@
 
 # anti-slop-skills
 
-**Bilingual (English + Indonesian EYD V) anti-AI-slop design and QA gates for 5 mediums, with a published accuracy benchmark.**
+**Bilingual (English + Indonesian EYD V) anti-AI-slop design and QA gates for 6 mediums, video included, with a published accuracy benchmark.**
 
 [![skills.sh](https://img.shields.io/badge/skills.sh-npx%20skills%20add-111827?style=flat-square)](https://skills.sh)
 [![GitHub stars](https://img.shields.io/github/stars/NathanKazen/anti-slop-skills?style=flat-square&color=0072B2)](https://github.com/NathanKazen/anti-slop-skills/stargazers)
@@ -18,7 +18,7 @@
 
 ---
 
-Most anti-slop agent skills cover a single medium in English and rely on prompt advice that coding agents forget under long contexts. `anti-slop-skills` pairs cognitive and editorial research with **zero-dependency Python gates** (`audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, OOXML `validate.py`, and `render_slides.py`) that check visual, structural, and linguistic rules in **both English and Indonesian (EYD V)**, and it publishes how often those gates are right and wrong.
+Most anti-slop agent skills cover a single medium in English and rely on prompt advice that coding agents forget under long contexts. `anti-slop-skills` pairs cognitive and editorial research with **zero-dependency Python gates** (`audit_ui.py`, `audit_slides.py`, `audit_video.py`, `scaffold_design.py`, OOXML `validate.py`, and `render_slides.py`) that check visual, structural, and linguistic rules in **both English and Indonesian (EYD V)**, and it publishes how often those gates are right and wrong.
 
 ## About: Key Innovations and Differentiators
 
@@ -28,7 +28,7 @@ Most anti-slop agent skills cover a single medium in English and rely on prompt 
 | **Colors Judged by Hue, in Every Syntax** | Hex blocklists that miss `hsl()`, `oklch()`, JSX `style={{}}`, Tailwind v4, or Flutter | One color engine reads hex, `rgb`/`hsl`/`oklch`/`oklab`, named colors, CSS variables, Tailwind classes, and Dart `Color(0x...)` / `Colors.x`, then judges whole gradients; a solid purple brand token stays legal |
 | **Native English + Indonesian (EYD V) Engine** | English-only wordlists (`humanizer`, `impeccable`) that miss Indonesian prose and title rules | One YAML rule source (`config/AntiSlop/*.yml`) shared with Vale 3.x, split into tiers (hype idioms are errors, over-used words are warnings until 3 share a paragraph), plus **EYD V** title capitalization and body-text spelling checks |
 | **Measured, Not Claimed** | No numbers, or numbers from the author's own examples | `bench/` measures false failures on pre-2022 human text (arXiv, Indonesian Wikipedia), recall on a frozen held-out slop set, title precision against 300 hand-labeled SciDuet titles, and UI precision per rule ([`bench/RESULTS.md`](bench/RESULTS.md)) |
-| **5 Mediums Under Strict Domain Boundaries** | Single-domain tools (web CSS only, prose only, or HTML-only slides) | `Web UI`, `App UX`, `Editable .pptx`, `Journal Figures`, and `Diataxis Docs` share one research core (`00`) whose sources and link strength are listed rule by rule in `evidence-map.md` |
+| **6 Mediums Under Strict Domain Boundaries** | Single-domain tools (web CSS only, prose only, or HTML-only slides) | `Web UI`, `App UX`, `Editable .pptx`, `Journal Figures`, `Diataxis Docs`, and `Explainer Video` share one research core (`00`) whose sources and link strength are listed rule by rule in `evidence-map.md` |
 
 <br>
 
@@ -74,9 +74,9 @@ Open your coding agent in any repository and paste one prompt:
 
 | Layer | Component | What It Enforces |
 |---|---|---|
-| **1. Research Core** | `references/00` to `09`, `evidence-map.md` | Cognitive Load Theory (Sweller), Multimedia Learning (Mayer), Graphical Perception (Tufte, Cleveland & McGill), Information Foraging (Pirolli & Card, NN/g), assertion-evidence slides (Alley, Garner), excess-vocabulary studies (Kobak, Liang), Gopen-Swan/Minto/Toulmin, Diataxis |
-| **2. Scaffolding** | `scaffold_design.py`, `make_doc_template.py`, `kit.js` | Generates WCAG-checked Light & Dark `DESIGN.md` token contracts, CSS variables, and one cross-media token file from 8 curated registers; the same tokens style slide decks (dark anchors, motif, vector illustration) and Word templates (reports, naskah dinas per ANRI 5/2021, theses) |
-| **3. Deterministic Gates** | `audit_ui.py`, `audit_slides.py`, `config/AntiSlop/*.yml` | Scans HTML, CSS/SCSS, JSX/TSX, Vue, Svelte, Astro, Dart, `.pptx`, Marp `.md`, Beamer `.tex`, and prose against 14 bilingual EN/ID rules, EYD V spelling, and structural heuristics |
+| **1. Research Core** | `references/00` to `10`, `evidence-map.md` | Cognitive Load Theory (Sweller), Multimedia Learning (Mayer), Graphical Perception (Tufte, Cleveland & McGill), Information Foraging (Pirolli & Card, NN/g), assertion-evidence slides (Alley, Garner), excess-vocabulary studies (Kobak, Liang), Gopen-Swan/Minto/Toulmin, Diataxis |
+| **2. Scaffolding** | `scaffold_design.py`, `make_doc_template.py`, `kit.js`, `scripts/video/` | Generates WCAG-checked Light & Dark `DESIGN.md` token contracts, CSS variables, and one cross-media token file from 8 curated registers; the same tokens style slide decks (dark anchors, motif, vector illustration) and Word templates (reports, naskah dinas per ANRI 5/2021, theses); a seekable HTML runtime renders explainer video in parallel headless Chrome with no npm packages |
+| **3. Deterministic Gates** | `audit_ui.py`, `audit_slides.py`, `audit_video.py`, `config/AntiSlop/*.yml` | Scans HTML, CSS/SCSS, JSX/TSX, Vue, Svelte, Astro, Dart, `.pptx`, Marp `.md`, Beamer `.tex`, and prose against 14 bilingual EN/ID rules, EYD V spelling, and structural heuristics; checks rendered MP4 files for dead frames, end hold, pixel format, loudness, and text outside the platform safe zone |
 | **4. Visual & Skeptic QA** | `validate.py`, `render_slides.py`, Playwright | Validates OOXML XSD schemas, exports slide PNGs with `pdffonts` substitution warnings, checks 1440/390 overflow, and runs the Skeptic and Paraphrase passes |
 
 Slide titles default to a 2-6 word phrase. That is a house convention measured on conference decks (SciDuet: 8 of 300 hand-labeled titles are sentences, 2.7%, n = 300), not a finding of the assertion-evidence studies, which used sentence headlines. Run `audit_slides.py --title-style assertion` when a venue wants those.
@@ -245,7 +245,8 @@ python skills/anti-slop-design-system/scripts/scaffold_design.py \
   --register warm-editorial --product "EmberAI" --out DESIGN.md
 
 # 1b. One token file for slides and documents, then a Word template from it
-python skills/anti-slop-design-system/scripts/scaffold_design.py --register technical-precision \n  --format tokens --motif circuit --world "security operations room" --out design-tokens.json
+python skills/anti-slop-design-system/scripts/scaffold_design.py --register technical-precision \
+  --format tokens --motif circuit --world "security operations room" --out design-tokens.json
 python skills/anti-slop-design-system/scripts/make_doc_template.py --kind report --tokens design-tokens.json --out report.docx
 python skills/anti-slop-design-system/scripts/make_doc_template.py --kind letter --out surat-dinas.docx
 
@@ -265,7 +266,13 @@ python skills/pptx-anti-slop/scripts/analyze_deck.py reference.pptx
 python skills/pptx-anti-slop/scripts/office/validate.py deck.pptx
 python skills/pptx-anti-slop/scripts/render_slides.py deck.pptx --gray
 
-# 5. In CI: print findings as GitHub pull-request annotations
+# 5. Explainer video: copy the template, check stills, render, then gate the MP4 (Node 22+, Chrome, ffmpeg)
+cp skills/anti-slop-design-system/scripts/video/* my-video/
+node my-video/render_video.mjs my-video/template.html --stills 1.5,5,8
+node my-video/render_video.mjs my-video/template.html --out video.mp4          # silent first; --sfx adds effects
+python skills/anti-slop-design-system/scripts/audit_video.py video.mp4 --safe-zone video.safe-zone.json --sheet sheet.png
+
+# 6. In CI: print findings as GitHub pull-request annotations
 python skills/anti-slop-design-system/scripts/audit_ui.py --format github src/
 python skills/anti-slop-design-system/scripts/audit_slides.py --doc --format github docs/
 ```
@@ -290,9 +297,9 @@ anti-slop-skills/
 │   ├── sync_shared.py                   # Keeps shared rules & audit_slides.py identical
 │   └── package_skills.py                # Builds .skill and .zip bundles into dist/
 ├── skills/
-│   ├── anti-slop-design-system/         # SKILL.md, references/00..09 + evidence-map, config/, scripts/
+│   ├── anti-slop-design-system/         # SKILL.md, references/00..10 + evidence-map, config/, scripts/ (video/ runtime)
 │   └── pptx-anti-slop/                  # SKILL.md, LICENSE.txt, config/, scripts/office/
-├── tests/                               # Titles, v1.1 rules, UI/scaffold, pptx end-to-end, Vale parity
+├── tests/                               # Titles, v1.1 rules, UI/scaffold, pptx end-to-end, video, Vale parity
 ├── CHANGELOG.md
 └── CONTRIBUTING.md
 ```
@@ -303,8 +310,8 @@ anti-slop-skills/
 
 ## Dependencies and Security
 
-- **Zero-network Python stdlib core:** `audit_ui.py`, `audit_slides.py`, `scaffold_design.py`, `make_doc_template.py`, `sync_shared.py`, and `tests/` use the **Python 3.8+ standard library only**, make zero network calls, and emit zero telemetry. CI runs them on Ubuntu and Windows from Python 3.8 to 3.13.
-- **Optional external tools:** `python-pptx`, `Pillow`, `defusedxml`, `lxml` for `pptx-anti-slop` XML utilities (`validate.py` needs Python 3.10+); `LibreOffice` + `Poppler` for PPTX rendering and `pdffonts`; `Vale 3.x` (CI checks that Vale and `audit_slides.py` report the same hits); `Playwright` for browser screenshots.
+- **Zero-network Python stdlib core:** `audit_ui.py`, `audit_slides.py`, `audit_video.py` (plus the ffmpeg program), `scaffold_design.py`, `make_doc_template.py`, `sync_shared.py`, and `tests/` use the **Python 3.8+ standard library only**, make zero network calls, and emit zero telemetry. CI runs them on Ubuntu and Windows from Python 3.8 to 3.13.
+- **Optional external tools:** `python-pptx`, `Pillow`, `defusedxml`, `lxml` for `pptx-anti-slop` XML utilities (`validate.py` needs Python 3.10+); `LibreOffice` + `Poppler` for PPTX rendering and `pdffonts`; `Vale 3.x` (CI checks that Vale and `audit_slides.py` report the same hits); `Playwright` for browser screenshots; Node 22+, Chrome or Chromium, and ffmpeg for video (`render_video.mjs` uses no npm packages; `sfx.py` needs NumPy).
 - **Benchmark only:** `bench/` reads its corpora from local files. The build scripts that fetched them from arXiv, Wikipedia, and Hugging Face are kept for reproducibility and are never run by the skills.
 
 ### Run Self-Audit & Regression Suites
@@ -325,4 +332,5 @@ Code, CLI utilities, and packaging are released under the **Apache License 2.0**
 - **Damir Sokolovsky (`heydamir/unslop`)** (CC BY 4.0): 9-pass UI cleanup workflow, triage rules, and symptom taxonomy adapted in `07-unslop-ui.md` and UI copy rules.
 - **Erich Owens (`typography-expert`) & Wondel.ai (`web-typography`)** (MIT): contextual register system, retired default font list, and real-size tests in `06-typography.md`.
 - **`VoltAgent/awesome-design-md`**: structural inspiration for `DESIGN.md` token contracts.
+- **`Tejashmakwana/motionmaxxing`** (Apache-2.0): published frame-by-frame motion measurements and the video slop list behind `10-motion-video.md` §3-4; cited, no code copied.
 - **Benchmark data** in `bench/`: SciDuet slide titles (Apache-2.0), arXiv abstract metadata (CC0 1.0), and Indonesian Wikipedia text (CC BY-SA 3.0/4.0, that file only); see `bench/prose/DATA-LICENSES.md`.

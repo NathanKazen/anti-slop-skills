@@ -44,7 +44,16 @@ This repository incorporates, adapts, and cites materials from the following ope
 
 ---
 
-## 6. Benchmark Data (`bench/`, not shipped in the skill bundles)
+## 6. `motionmaxxing` Motion Measurements (Apache License 2.0)
+
+- **Component:** `skills/anti-slop-design-system/references/10-motion-video.md` §3 (measured motion habits) and §4 (video slop tells)
+- **Upstream:** <https://github.com/Tejashmakwana/motionmaxxing>
+- **License:** Apache License 2.0
+- **Scope:** The counts (53 professional moments, 4,288 moves, median move length, ease-out share, overshoot share, transform versus fade entrances, hard-cut share, end-hold range) and the page-chrome slop category are cited with attribution. No code or text is copied; the runtime and `audit_video.py` are original.
+
+---
+
+## 7. Benchmark Data (`bench/`, not shipped in the skill bundles)
 
 - **SciDuet slide titles** (`bench/titles/sciduet_sample.csv`): 300 titles sampled from the SciDuet train split (Sun et al., 2021; distributed through GEM on Hugging Face) under the Apache License 2.0. The labels are new and released with this repository.
 - **arXiv abstracts** (`bench/prose/human_en_arxiv.jsonl`): arXiv metadata, abstracts included, is released under CC0 1.0.
