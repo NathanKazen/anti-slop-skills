@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PY = [sys.executable, "-X", "utf8"]
 STEPS = [
+    ("description length <= 1024", PY + ["scripts/package_skills.py", "--check"]),
     ("shared files in sync", PY + ["scripts/sync_shared.py", "--check"]),
     ("title tests (design system)", PY + ["tests/test_titles.py", "skills/anti-slop-design-system"]),
     ("title tests (pptx)", PY + ["tests/test_titles.py", "skills/pptx-anti-slop"]),

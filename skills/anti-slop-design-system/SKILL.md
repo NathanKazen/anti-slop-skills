@@ -1,20 +1,17 @@
 ---
 name: anti-slop-design-system
 description: >-
-  Anti-AI-slop standard AND deterministic gate for visual design, UI code, slides, figures,
-  formal documents, explainer video, and technical documentation (English and Indonesian, including
-  EYD V). One visual direction (palette, type, motif, illustration) carries across web, app, slides,
-  Word documents, and video through one token file. Use for landing pages, web or mobile apps (React, Next.js,
-  Tailwind, Flutter, React Native), slide decks (.pptx, Marp, Slidev, Beamer), thesis/seminar
-  defenses, scientific posters, journal figures and diagrams (Matplotlib, TikZ, draw.io), Word
-  reports, proposals, official letters and naskah dinas (ANRI 5/2021), skripsi templates,
-  learning modules, SOPs, READMEs, and motion graphics or short-form video (Reels, TikTok, Shorts,
-  course openings) rendered from HTML. Ships zero-dependency Python gates and generators
-  (audit_ui.py, audit_slides.py, audit_video.py, scaffold_design.py, make_doc_template.py), a
-  seekable video runtime with a parallel Chrome renderer, plus Vale YAML rules.
-  Triggers: design, redesign, unslop, audit UI, create slides, paper figures, Word template,
-  README, DESIGN.md, explainer video, animation, motion graphics, desain web, slide sidang, grafik
-  jurnal, laporan, surat dinas, templat dokumen, modul belajar, video animasi, video pendek.
+  Anti-AI-slop standard and deterministic gate for visual design, UI code, slides, figures,
+  formal documents, explainer video, and technical docs (English and Indonesian, EYD V). One
+  token file carries one visual direction across web, app, slides, Word, and video. Use for
+  landing pages, web or mobile apps (React, Next.js, Tailwind, Flutter), slide decks (.pptx,
+  Marp, Beamer), thesis defenses, posters, journal figures and diagrams (Matplotlib, TikZ,
+  draw.io), Word reports, naskah dinas (ANRI 5/2021), learning modules, SOPs, READMEs, and
+  short-form video rendered from HTML. Ships Python gates (audit_ui, audit_slides, audit_video)
+  and Vale rules.
+  Triggers: design, redesign, unslop, audit UI, slides, paper figures, Word template, DESIGN.md,
+  explainer video, motion graphics, desain web, slide sidang, grafik jurnal, laporan, surat
+  dinas, modul belajar, video animasi.
 ---
 
 # Anti-Slop Design System
