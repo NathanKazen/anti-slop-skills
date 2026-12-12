@@ -13,10 +13,13 @@ tokens:
   - '\blebih\s+dari\s+(?:sekadar|sekedar|hanya|cuma)\b'
   - '\bbukan(?:lah)?\s+(?:sekadar|sekedar)\b'
   - '\bbukan\s+(?:soal|tentang|masalah)\b[^.!?;:]{1,120}?\b(?:melainkan|tetapi|tapi|namun)\s+(?:soal|tentang|masalah)\b'
+  # slogan closer: "X bukan (lagi) pilihan, tapi keharusan"
+  - '\bbukan(?:lah)?\s+(?:lagi\s+)?(?:sebuah\s+|sekadar\s+)?(?:pilihan|opsi)\s*,?\s*(?:melainkan|tetapi|tapi|namun|justru)\b'
   # English
   # "but" followed by any word except "also" (RE2 has no lookahead, so the word is spelled out)
   - '\bnot\s+(?:just|merely|simply)\b[^.!?;:]{1,160}?\bbut\s+(?:[b-z][\w''’]*|a(?:[a-km-z][\w''’]*|l(?:[a-rt-z][\w''’]*|s(?:[a-np-z][\w''’]*|o[\w''’]+)?)?)?)\b'
   - '\bmore\s+than\s+(?:just|merely|simply)\b'
+  - '\b(?:is|are)\s+(?:no\s+longer|not)\s+(?:an?\s+)?(?:option|choice|luxury)\s*,?\s*but\b'
   - '\b(?:it|this|that)(?:[''’]s|\s+is)\s+not\s+(?:just\s+|merely\s+|simply\s+)?(?:about\s+)?[^.!?;:]{1,80}?(?:[,;—–]|\s-)\s*(?:it|this|that)(?:[''’]s|\s+is)\b'
   - '\b(?:is|are)\s+not\s+(?:just|merely)\s+(?:a|an|the|about)\b'
   - '\b(?:isn[''’]t|aren[''’]t)\s+(?:just|merely)\s+(?:a|an|the|about)\b'

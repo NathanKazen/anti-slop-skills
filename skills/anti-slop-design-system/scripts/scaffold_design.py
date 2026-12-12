@@ -211,6 +211,79 @@ REGISTERS: Dict[str, dict] = {
     },
 }
 
+# Cross-media choices per register (references/08-visual-direction.md). Office fonts ship with Windows
+# and Office, so slides and documents render the same on a third-party PC (06 §3-§4).
+MEDIA: Dict[str, dict] = {
+    "technical-precision": {
+        "slides": ("Franklin Gothic Demi", "Franklin Gothic Book"), "document": ("Franklin Gothic Demi", "Cambria"),
+        "mono": "Consolas", "motif": "grid", "illustration": ("outline", 1.5, "square"),
+    },
+    "warm-editorial": {
+        "slides": ("Georgia", "Gill Sans MT"), "document": ("Gill Sans MT", "Georgia"),
+        "mono": "Consolas", "motif": "rules", "illustration": ("flat", 1.25, "round"),
+    },
+    "calm-scholarly": {
+        "slides": ("Cambria", "Calibri"), "document": ("Cambria", "Cambria"),
+        "mono": "Consolas", "motif": "none", "illustration": ("outline", 1.0, "round"),
+    },
+    "civic-institutional": {
+        "slides": ("Franklin Gothic Demi", "Franklin Gothic Book"), "document": ("Franklin Gothic Demi", "Franklin Gothic Book"),
+        "mono": "Consolas", "motif": "none", "illustration": ("flat", 1.5, "square"),
+    },
+    "friendly-product": {
+        "slides": ("Trebuchet MS", "Trebuchet MS"), "document": ("Trebuchet MS", "Trebuchet MS"),
+        "mono": "Consolas", "motif": "dots", "illustration": ("flat", 2.0, "round"),
+    },
+    "data-dense": {
+        "slides": ("Calibri", "Calibri"), "document": ("Calibri", "Cambria"),
+        "mono": "Consolas", "motif": "dots", "illustration": ("outline", 1.0, "square"),
+    },
+    "high-legibility": {
+        "slides": ("Verdana", "Verdana"), "document": ("Verdana", "Verdana"),
+        "mono": "Consolas", "motif": "none", "illustration": ("flat", 2.5, "round"),
+    },
+    "expressive-event": {
+        "slides": ("Rockwell", "Trebuchet MS"), "document": ("Rockwell", "Trebuchet MS"),
+        "mono": "Consolas", "motif": "contour", "illustration": ("duotone", 2.0, "round"),
+    },
+}
+MOTIFS = ("none", "grid", "dots", "contour", "circuit", "rules", "waves")
+
+
+def render_tokens(register: str, product: str, lang: str, direction: Dict[str, str], motif: Optional[str]) -> str:
+    """Cross-media token file read by pptx-anti-slop kit.js and make_doc_template.py."""
+    import json
+
+    reg, med = REGISTERS[register], MEDIA[register]
+
+    def palette(p: Dict[str, str]) -> Dict[str, str]:
+        return {k.replace("--color-", "").replace("-", "_"): v for k, v in p.items()}
+
+    style, stroke, corner = med["illustration"]
+    data = {
+        "format": "anti-slop-tokens/1",
+        "register": register,
+        "product": product,
+        "lang": lang,
+        "direction": {
+            "character": direction.get("character") or reg["character"],
+            "world": direction.get("world") or reg["world"],
+            "moment": direction.get("moment") or "",
+            "signature": direction.get("signature") or "",
+        },
+        "color": {"light": palette(reg["light"]), "dark": palette(reg["dark"]),
+                  "data": ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#56B4E9", "#CC79A7"]},
+        "type": {
+            "web": {"heading": reg["heading_font"], "body": reg["body_font"], "mono": reg["mono_font"]},
+            "slides": {"heading": med["slides"][0], "body": med["slides"][1], "mono": med["mono"]},
+            "document": {"heading": med["document"][0], "body": med["document"][1], "mono": med["mono"]},
+        },
+        "motif": motif or med["motif"],
+        "illustration": {"style": style, "stroke_pt": stroke, "corner": corner},
+    }
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
 TOKEN_ROLES = [
     ("--color-bg", "page background", None),
     ("--color-surface", "panel, drawer, code block", None),
@@ -267,6 +340,9 @@ def render_design_md(register: str, product: str, summary: str, lang: str) -> st
         "- Register: `%s`" % register,
         "- Families: heading `%s` / body `%s` / mono `%s`" % (reg["heading_font"], reg["body_font"], reg["mono_font"]),
         "- PPTX system fallback: %s" % reg["pptx_fonts"],
+        "- Cross-media (08): slides %s / %s; documents %s / %s; motif `%s`; illustration %s, %s pt stroke, %s corners"
+        % (MEDIA[register]["slides"] + MEDIA[register]["document"] + (MEDIA[register]["motif"],)
+           + MEDIA[register]["illustration"]),
         "- Google Fonts CSS: `%s`" % reg["fonts_url"],
         "- Rejected defaults: %s" % reg["rejected"],
         "- Type scale (1.25 ratio, 16 px base): 12 · 14 · 16 · 20 · 25 · 31 · 39 · 49",
@@ -320,7 +396,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--summary", default="Concrete description of what this product does and for whom.",
                     help="one-sentence product summary")
     ap.add_argument("--lang", choices=("en-US", "id-ID"), default="en-US", help="locale for number formatting")
-    ap.add_argument("--format", choices=("md", "css"), default="md", help="output format (DESIGN.md or CSS vars)")
+    ap.add_argument("--format", choices=("md", "css", "tokens"), default="md",
+                    help="output format: DESIGN.md, CSS vars, or cross-media design-tokens.json (slides, documents)")
+    ap.add_argument("--motif", choices=MOTIFS, help="background motif drawn from the world (tokens only; default per register)")
+    for key in ("character", "world", "moment", "signature"):
+        ap.add_argument("--" + key, default="", help="direction line %s (tokens only; 08 §2)" % key)
     ap.add_argument("--out", help="output file path (prints to stdout if omitted)")
     return ap
 
@@ -331,9 +411,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for key, reg in REGISTERS.items():
             print("%-20s  %s / %s  (%s)" % (key, reg["heading_font"], reg["body_font"], reg["use_for"]))
         return 0
-    content = render_css(args.register) if args.format == "css" else render_design_md(
-        args.register, args.product, args.summary, args.lang
-    )
+    if args.format == "tokens":
+        direction = {k: getattr(args, k) for k in ("character", "world", "moment", "signature")}
+        content = render_tokens(args.register, args.product, args.lang, direction, args.motif)
+    elif args.format == "css":
+        content = render_css(args.register)
+    else:
+        content = render_design_md(args.register, args.product, args.summary, args.lang)
     if args.out:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)

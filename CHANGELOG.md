@@ -2,6 +2,41 @@
 
 All notable changes to this repository. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-11
+
+This release adds institutional briefings (public lectures, leadership and onboarding decks) as a deck type, and closes gaps found by auditing decks built outside this skill: titles typed into plain text boxes went unseen, small text and off-slide shapes passed, and a slogan closer passed the phrase rules. It also carries the design system's visual direction beyond web and app: one token file now sets the palette, fonts, motif, and illustration style of slides and Word documents too. Video is the sixth medium: a reference module, a seekable HTML runtime with a parallel Chrome renderer, and an MP4 gate.
+
+### Added
+
+- `pptx-anti-slop/scripts/kit.js`: slide parts for `pptxgenjs` on `LAYOUT_WIDE`. Titles go into the layout's title placeholder; `bar()` draws one highlighted bar, an average line, event marks, and value labels in the deck's number format (`1.650` for Indonesian); `kpi()` refuses a value without a comparator; `takeaway()` and `source()` name their shapes so the audit can check them; `save()` applies the theme and removes ZIP folder entries that OneDrive and SharePoint reject.
+- `pptx-anti-slop/references/briefing.md`: briefing arc, source ledger and source order, chart storytelling, emphasis, the optional bottom takeaway band, evidence visuals, sensitive data, Indonesian number format, and the house-template habits to fix.
+- `pptx-anti-slop/scripts/analyze_deck.py`: house-style summary of a reference deck (size, theme fonts and colors, fonts and sizes in use, layouts, words per slide).
+- `audit_slides.py` 2.2.0:
+  - `--deck-type briefing` skips `DECK-LIMITATION` and `DECK-STATS`, which only make sense for research talks.
+  - On `.pptx`, a title typed into a plain text box is found from its position and size, so the title checks run on it. `TITLE-PLACEHOLDER` (warning) asks for the real placeholder that screen readers and the outline view use.
+  - New warnings: `FONT-SMALL` (below `--min-font`, default 12 pt, scaled to slide width), `OFF-CANVAS`, `MARKUP-LEFTOVER` (`**`, `==`, `^^`, `!!` left in text), `MANUAL-BULLET` (typed bullet characters), `SOURCE-MISSING` (chart, table, or figures with units and no `Sumber:`/`Source:` line), and `CHART-LOCALE` (Indonesian slide with a native data label format that prints `1,650`).
+  - The optional takeaway band is checked: `TAKEAWAY-LONG` (over 20 words), `TAKEAWAY-VAGUE` (info, no number), and `TAKEAWAY-POSITION` (upper half of the slide).
+  - A phrase split over two lines of one text box is scanned as one phrase.
+- `anti-slop-design-system/references/08-visual-direction.md`: one direction brief for every medium (web, app, slides, documents, posters); tokens-to-medium table; backgrounds and dark anchors; motifs drawn from the subject's world; the illustration ladder (chart, diagram, photo, concept object), one style and one stroke weight per artifact, retired illustration defaults, and license notes; photography; rhythm; a template-swap check for visuals.
+- `anti-slop-design-system/references/09-formal-documents.md`: anatomy shared by human-made formal templates (styles, front matter, numbered headings, rule-only tables with captions above, figures with captions below, page furniture); paper typography defaults; Peraturan ANRI 5/2021 values for naskah dinas (paper, font, margins, page numbers, with article numbers); skripsi conventions; taste inside a formal document.
+- `anti-slop-design-system/scripts/make_doc_template.py` (stdlib): styles-first `.docx` templates for `report`, `letter` (naskah dinas korespondensi: A4, Arial 12), `regulation` (F4, Bookman Old Style 12), `thesis`, and `memo`, with numbered headings, caption and source-line styles, a rule-only table style, first-page letterhead, table-of-contents field, and page X of Y; fonts and accent come from the tokens.
+- `scaffold_design.py --format tokens`: the `anti-slop-tokens/1` JSON file (light and dark palettes, Okabe-Ito data colors, web, slide, and document font pairs, motif, illustration style and stroke, and the direction lines) read by `kit.js` and `make_doc_template.py`. `--motif`, `--character`, `--world`, `--moment`, `--signature` fill it.
+- `kit.js` reads the tokens: light content slides, dark anchor layouts (`cover`, `section`, `bigNumber`, `photo` with scrim and credit) carrying the motif, `illustration()` and `art` helpers for vector drawings in one stroke weight, recoloring of imported SVG, real PNG fallbacks for SVG when `sharp` is installed, layout types for cover and section slides, and a warning after more than five content slides in a row.
+- `audit_slides.py` 2.3.0 counts one big number (60 pt or larger) as visual evidence, so a big-number slide with its comparator no longer reads as `NO-EVIDENCE`.
+- `anti-slop-design-system/references/10-motion-video.md`: frame additions for video (format, sound, hook, beats), silent-first workflow, script and beat table, measured motion habits as runtime defaults, video slop tells, visual direction per beat (recurring object, drifting motif, signature move), type sizes and safe zones for 9:16 and 16:9, sound and loudness, build-stack choice (default runtime, HyperFrames, Remotion, Manim) with license notes, and QA gates.
+- `anti-slop-design-system/scripts/video/`: `runtime.js` (stateless `seek(t)`, eased entries and exits, pre-roll, highlighter signature, sound cues, impact shake, safe-zone probe), `template.html` (three-beat vertical example), `render_video.mjs` (Node 22+, local Chrome/Chromium/Edge over the DevTools protocol, parallel workers, ffmpeg encode in yuv420p TV range, safe-zone report; no npm packages), and `sfx.py` (effects synthesized from cue lists with NumPy).
+- `anti-slop-design-system/scripts/audit_video.py` (stdlib + ffmpeg): `VIDEO-PIXFMT`, `VIDEO-RANGE`, `VIDEO-CODEC`, `VIDEO-SIZE`, `VIDEO-FPS`, `VIDEO-LENGTH`, `VIDEO-STATIC` (identical frames before the end hold), `VIDEO-END-HOLD`, `AUDIO-MISSING`, `AUDIO-PRESENT`, `AUDIO-PEAK`, `AUDIO-LOUDNESS`, and `SAFE-ZONE`; `--sheet` writes a contact sheet; `--format text|github|json`.
+- `tests/test_video.py`: synthetic videos for each gate plus a browser smoke test of the template; `check_all.py` and CI run it.
+- `FalseContrast` catches slogan closers (`bukan pilihan, tapi keharusan`, `is no longer an option but`); `InflatedFuzz` catches `bukan lagi pilihan` and `no longer a luxury`.
+
+### Fixed
+
+- `render_slides.py` warned about theme fonts no text uses (pptxgenjs leaves Calibri in the theme) and about fonts of hidden chart labels. It now reports only fonts that visible text uses.
+
+### Measured
+
+- The new phrase patterns add no false failures on the human corpora: EN abstracts stay at 2.8% and ID paragraphs at 1.9% (`bench/RESULTS.md` §0, baseline v1.1.0). Vale and the Python scanner agree on the new sentences (63 shared hits, 0 one-sided).
+
 ## [1.1.0] - 2026-12-07
 
 This release answers an external review that scored gate accuracy 4/10 and research grounding 5/10. Every change below is measured in `bench/RESULTS.md` against v1.0.0 on the same data.

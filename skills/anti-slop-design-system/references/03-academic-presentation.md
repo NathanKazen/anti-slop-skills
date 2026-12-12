@@ -1,6 +1,6 @@
 # 03 · Academic & Technical Presentations: Defenses, Seminars, Conferences & Posters
 
-Read after `00` when artifacts are projected while spoken (slides) or read standing 1-2 m away (posters). Charts inside slides borrow encoding and annotation rules from `04` §2-§3 while inheriting font sizes and colors from this file.
+Read after `00` when artifacts are projected while spoken (slides) or read standing 1-2 m away (posters). Charts inside slides borrow encoding and annotation rules from `04` §2-§3 while inheriting font sizes and colors from this file. Institutional briefings, public lectures, and leadership decks (`paparan pimpinan`, `kuliah umum`) use the arc, source ledger, and takeaway band in the `pptx-anti-slop` skill's `references/briefing.md`, and run the gate with `--deck-type briefing`.
 
 ## Contents
 
@@ -90,11 +90,12 @@ Meta titles like `"This slide explains the system architecture"` or `"Membahas A
 |---|---|
 | Font sizes (live room) | Title `32-40 pt` bold single line; body/table/chart labels `>= 18 pt` (`20-24 pt` preferred); overline `14-16 pt`; footer `12-14 pt` |
 | Font families | Select by register (`06` §2). Use system/Office lining-figure fonts (`Bahnschrift` + `Segoe UI`, `Franklin Gothic`, `Cambria` + `Calibri`) if presenting on another PC; avoid old-style digit fonts (`Constantia`, `Corbel`, `Candara`, `Georgia`, `Sitka`) on metric slides; embed OFL fonts or present from your own laptop |
-| Ink & background | White background (`#FFFFFF`), `#1A1A1A` primary text (`17.4:1`), `#595959` secondary (`7.0:1`). Target >= 7:1 for projector washout |
+| Ink & background | White or a tinted near-white from the register tokens (`08` §3), `#1A1A1A` primary text (`17.4:1`), `#595959` secondary (`7.0:1`). Target >= 7:1 for projector washout |
+| Anchor slides | Cover, section dividers, one big number, closing ask, and full-bleed photos may use the dark token palette, same layout each time, one anchor per 3-5 content slides (`08` §4); content slides stay light |
 | Data colors (Okabe-Ito) | Highlight `#0072B2` (blue), comparison `#595959` / `#999999` (gray), second highlight `#D55E00` (vermillion, large fills only) |
 | Dark rooms | Use light backgrounds by default unless confirmed dark theater |
 
-Skip decorative gradients, textured templates, accent underlines under titles, decorative icons per bullet, and per-bullet entrance builds. Progressive builds are allowed solely to step through diagram layers in spoken order.
+Skip decorative gradients, textured templates, accent underlines under titles, decorative icons per bullet, and per-bullet entrance builds. A faint line motif drawn from the talk's world (`08` §5) is allowed on anchor slides only, and illustrations show the mechanism of the content (`08` §6). Progressive builds are allowed solely to step through diagram layers in spoken order.
 
 ## 6. Speaker Notes & Pacing
 

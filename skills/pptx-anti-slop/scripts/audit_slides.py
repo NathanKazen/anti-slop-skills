@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, FrozenSet, List, Optional, Sequence, Set, Tuple
 
-VERSION = "2.1.0"
+VERSION = "2.3.0"
 SKILL_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_RULES_DIR = SKILL_DIR / "config" / "AntiSlop"
 STYLE_NAME = "AntiSlop"
@@ -1015,6 +1015,7 @@ class Slide:
     charts: int = 0
     diagrams: int = 0
     codes: int = 0
+    stats: int = 0                                   # PPTX: angka besar (>= 60 pt) sebagai bukti, mis. slide angka besar
     connectors: int = 0
     shapes: int = 0
     hidden: bool = False
@@ -1024,10 +1025,19 @@ class Slide:
     subtitle: Optional[Tuple[str, str]] = None      # (teks, "strong" | "weak")
     seq: List[Tuple[str, str, str]] = field(default_factory=list)   # Markdown: (jenis, teks, mentah) sesudah judul
     blocks: int = 0                                  # blok isi berlabel (subjudul ###, item **Label**)
+    title_inferred: bool = False                     # PPTX: judul dibaca dari kotak teks biasa, bukan placeholder
+    takeaway: Optional[str] = None                   # PPTX: bentuk bernama "Takeaway" (pita kesimpulan bawah)
+    takeaway_top: Optional[float] = None             # posisi atas pita, relatif tinggi slide (0-1)
+    min_font: Optional[float] = None                 # PPTX: ukuran huruf terkecil yang tertulis eksplisit (pt)
+    width_scale: float = 1.0                         # lebar slide / 13,333 in, untuk menskalakan ambang ukuran huruf
+    off_canvas: int = 0                              # PPTX: jumlah bentuk yang keluar dari kanvas
+    layout_findings: List[Tuple[str, str, str]] = field(default_factory=list)  # (severity, code, pesan)
+    chart_formats: List[Tuple[str, float]] = field(default_factory=list)       # (formatCode label data, nilai maks)
+    joined: List[str] = field(default_factory=list)  # PPTX: teks utuh kotak berparagraf >= 2, untuk frasa lintas baris
 
     @property
     def evidence(self) -> int:
-        return self.images + self.charts + self.diagrams + self.codes + len(self.tables) + self.blocks
+        return self.images + self.charts + self.diagrams + self.codes + len(self.tables) + self.blocks + self.stats
 
     @property
     def body_words(self) -> int:
@@ -1562,6 +1572,9 @@ def _card_grid(boxes: List[Tuple[int, int, int, int]], width: int, height: int) 
     return False
 
 
+STAT_RE = re.compile(r"[<>~±+-]?\d[\d.,]*\s*(?:%|x|×|kali|juta|miliar|ribu|[KMB]|million|billion)?")
+
+
 def _shape_font_size(shape: ET.Element) -> Optional[float]:
     sizes = []
     for el in shape.iter():
@@ -1571,6 +1584,89 @@ def _shape_font_size(shape: ET.Element) -> Optional[float]:
             except ValueError:
                 pass
     return max(sizes) if sizes else None
+
+
+def _shape_min_font(shape: ET.Element) -> Optional[float]:
+    """Ukuran huruf terkecil dari run yang berisi teks dan punya atribut sz eksplisit."""
+    sizes = []
+    for r in shape.iter():
+        if _local(r.tag) not in ("r", "fld"):
+            continue
+        t = _child(r, "t")
+        rpr = _child(r, "rPr")
+        if t is None or not (t.text or "").strip() or rpr is None or not rpr.get("sz"):
+            continue
+        try:
+            sizes.append(int(rpr.get("sz")) / 100.0)
+        except ValueError:
+            pass
+    return min(sizes) if sizes else None
+
+
+def _shape_name(shape: ET.Element) -> str:
+    for c in shape:
+        if _local(c.tag).startswith("nv") and _local(c.tag).endswith("Pr"):
+            cnv = _first(c, "cNvPr")
+            if cnv is not None:
+                return cnv.get("name", "")
+    return ""
+
+
+MARKUP_LEFT_RE = re.compile(r"\*\*|==|\^\^|!!|__\S")
+MANUAL_BULLET_CHARS = ("\u2022", "\u00b7", "\u25aa", "\u25cf", "\u25e6", "\u2023")
+EMU_PER_IN = 914400
+WIDE_W = 12192000                                   # 13,333 in, ukuran acuan ambang huruf
+OFF_TOL = int(0.1 * EMU_PER_IN)               # bleed tolerance before OFF-CANVAS
+
+
+def _chart_formats(pkg: "PptxPackage", part: str) -> List[Tuple[str, float]]:
+    """Format angka label data dan nilai terbesar di satu bagian chart."""
+    try:
+        root = pkg.xml(part)
+    except AuditInputError:
+        return []
+    fmts = set()
+    for d in root.iter():
+        if _local(d.tag) == "dLbls":
+            shown = _child(d, "showVal")
+            if shown is None or shown.get("val", "1") not in ("1", "true"):
+                continue                   # label tersembunyi: formatnya tidak pernah tampil
+            nf = _first(d, "numFmt")
+            if nf is not None and nf.get("formatCode"):
+                fmts.add(nf.get("formatCode"))
+    top = 0.0
+    for d in root.iter():
+        if _local(d.tag) == "val":
+            for v in d.iter():
+                if _local(v.tag) == "v" and v.text:
+                    try:
+                        top = max(top, abs(float(v.text)))
+                    except ValueError:
+                        pass
+    return [(f, top) for f in sorted(fmts)]
+
+
+def _infer_title(records: list, slide_w: int, slide_h: int):
+    """Judul dari kotak teks biasa: kotak teratas di 25% atas yang hurufnya besar (1-14 kata).
+
+    Teratas, bukan terbesar: angka KPI di bawah judul sering memakai huruf lebih besar dari judul.
+    Kicker/overline kecil di atas judul gugur karena ambang ukuran.
+    """
+    scale = slide_w / float(WIDE_W)
+    sizes = [r[1] for r in records if r[1]]
+    med = statistics.median(sizes) if len(sizes) >= 2 else 0.0
+    cands = []
+    for rec in records:
+        box, size, text = rec[0], rec[1], rec[2]
+        if box is None or size is None:
+            continue
+        x, y, w, h = box
+        if y + h / 2.0 > 0.25 * slide_h or not 1 <= word_count(text) <= 14:
+            continue
+        if size < 18 * scale or (med and size < 1.25 * med):
+            continue
+        cands.append(rec)
+    return min(cands, key=lambda r: r[0][1]) if cands else None
 
 
 def _pptx_subtitle(title_box, text_shapes, card_boxes, slide_h) -> Optional[Tuple[str, str]]:
@@ -1652,12 +1748,19 @@ def parse_pptx(path: Path) -> List[Slide]:
         card_boxes: List[Tuple[int, int, int, int]] = []
         title_box: List[Optional[Tuple[int, int, int, int]]] = []
         text_shapes: List[tuple] = []
+        records: List[tuple] = []          # (box, ukuran terbesar, teks, paragraf, daftar tujuan)
+        slide.width_scale = slide_w / float(WIDE_W)
 
         def visit(shape: ET.Element, slide=slide, label_candidates=label_candidates,
-                  card_boxes=card_boxes, title_box=title_box, text_shapes=text_shapes) -> None:
+                  card_boxes=card_boxes, title_box=title_box, text_shapes=text_shapes,
+                  records=records, rels=rels) -> None:
             kind = _local(shape.tag)
             ph = _shape_ph(shape)
             ph_type = (ph.get("type") or "obj") if ph is not None else None
+            box = _shape_box(shape)
+            if box is not None and (box[0] < -OFF_TOL or box[1] < -OFF_TOL or box[0] + box[2] > slide_w + OFF_TOL
+                                    or box[1] + box[3] > slide_h + OFF_TOL):
+                slide.off_canvas += 1
             if kind == "cxnSp":
                 slide.connectors += 1
                 return
@@ -1673,6 +1776,10 @@ def parse_pptx(path: Path) -> List[Slide]:
                 uri = gd.get("uri", "") if gd is not None else ""
                 if uri.endswith("/chart") or "chart" in uri:
                     slide.charts += 1
+                    ref = _first(shape, "chart")
+                    rid = _ns_attr(ref, "id") if ref is not None else None
+                    if rid and rid in rels:
+                        slide.chart_formats.extend(_chart_formats(pkg, rels[rid][1]))
                 elif uri.endswith("/table"):
                     tbl = _first(shape, "tbl")
                     rows = [r for r in tbl.iter() if _local(r.tag) == "tr"] if tbl is not None else []
@@ -1699,6 +1806,23 @@ def parse_pptx(path: Path) -> List[Slide]:
             texts = [(p, t) for p, t in texts if t]
             if ph_type in ("sldNum", "dt", "ftr", "hdr", "sldImg"):
                 return
+            if texts:
+                mf = _shape_min_font(shape)
+                if mf is not None and (slide.min_font is None or mf < slide.min_font):
+                    slide.min_font = mf
+                joined = " ".join(t for _, t in texts)
+                if MARKUP_LEFT_RE.search(joined):
+                    slide.layout_findings.append(("WARNING", "MARKUP-LEFTOVER", "Unrendered markup in \"%s\". "
+                                                  "Remove ** == ^^ !! __ from slide text." % shorten(joined, 50)))
+                for _, t in texts:
+                    if t.lstrip().startswith(MANUAL_BULLET_CHARS):
+                        slide.layout_findings.append(("WARNING", "MANUAL-BULLET", "Typed bullet character in \"%s\". "
+                                                      "Use the paragraph bullet option, or drop the bullet."
+                                                      % shorten(t, 40)))
+                        break
+                if _shape_name(shape).lower().startswith("takeaway") and box is not None:
+                    slide.takeaway = joined
+                    slide.takeaway_top = box[1] / float(slide_h)
             if ph_type in ("title", "ctrTitle"):
                 if texts:
                     slide.title = " ".join(t for _, t in texts)
@@ -1715,14 +1839,33 @@ def parse_pptx(path: Path) -> List[Slide]:
             for p, t in texts:
                 bullet, lvl = _para_bullet(p, default_bullet)
                 shape_paras.append(Para(t, bullet=bullet, level=lvl))
+            if len(texts) >= 2:
+                slide.joined.append(" ".join(t for _, t in texts))
             if ph is None and prst and sum(word_count(x.text) for x in shape_paras) <= 6:
                 slide.shapes += 1
                 label_candidates.extend(shape_paras)
+                records.append((_shape_box(shape), _shape_font_size(shape), text_shapes[-1][2], shape_paras,
+                                label_candidates))
             else:
                 slide.paras.extend(shape_paras)
+                records.append((_shape_box(shape), _shape_font_size(shape), text_shapes[-1][2], shape_paras,
+                                slide.paras))
 
         if tree is not None:
             _walk_shapes(tree, visit)
+        # Satu angka besar (>= 60 pt) adalah bukti visual (slide angka besar, KPI); pembandingnya dicek ORPHAN-METRIC.
+        slide.stats = sum(1 for _box, _ph, txt, _n, size in text_shapes if size and size >= 60 and STAT_RE.fullmatch(txt.strip()))
+        if not slide.title:
+            found = _infer_title(records, slide_w, slide_h)
+            if found is not None:
+                fbox, fsize, ftext, fparas, home = found
+                slide.title = ftext
+                slide.title_inferred = True
+                title_box.append(fbox)
+                for fp in fparas:
+                    if fp in home:
+                        home.remove(fp)
+                text_shapes[:] = [t for t in text_shapes if not (t[0] == fbox and t[2] == ftext)]
         # Diagram: konektor di antara bentuk, atau kartu sejajar berukuran sama (agenda, spektrum, tahapan).
         if (slide.connectors >= 2 or (slide.shapes >= 3 and slide.connectors >= 1)
                 or _card_grid(card_boxes, slide_w, slide_h)):
@@ -1942,6 +2085,14 @@ class Options:
     wpm: int = 130
     phrases: bool = True
     title_style: str = "phrase"
+    deck_type: str = "academic"
+    min_font: float = 12.0
+
+
+NUMERIC_CLAIM_RE = re.compile(
+    r"\d+(?:[.,]\d+)?\s?%|(?:\bRp|\bUSD|\bIDR|\$|\u20ac)\s?\d|\b\d{1,3}(?:[.,]\d{3})+\b|"
+    r"\b\d+(?:[.,]\d+)?\s?(?:juta|miliar|triliun|ribu|million|billion|trillion|thousand)\b", re.I)
+TAKEAWAY_RE = re.compile(r"^(?:takeaway|intinya|kesimpulan|pesan\s+utama|so\s+what)\s*[:\-\u2013]\s*", re.I)
 
 
 def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tuple[List[Finding], dict]:
@@ -1955,13 +2106,30 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
         if opts.phrases:
             findings += scan_phrases(s.title, rules, "title", slide=s.index, off=s.title_off,
                                      disabled=s.title_disabled)
+            own: List[Finding] = []
             for p in s.paras + s.labels:
-                findings += scan_phrases(p.text, rules, "body", slide=s.index, off=p.off, disabled=p.disabled)
-                findings += eyd_findings(p.text, "body", slide=s.index, off=p.off, disabled=p.disabled)
+                own += scan_phrases(p.text, rules, "body", slide=s.index, off=p.off, disabled=p.disabled)
+                own += eyd_findings(p.text, "body", slide=s.index, off=p.off, disabled=p.disabled)
+            # A phrase broken over two lines of one text box ("BUKAN PILIHAN," / "TAPI ...") is still one phrase.
+            seen = {(f.code, f.message) for f in own}
+            for joined in s.joined:
+                own += [f for f in scan_phrases(joined, rules, "body", slide=s.index)
+                        if (f.code, f.message) not in seen]
+            findings += own
             for rows, cols, cells in s.tables:
                 findings += scan_phrases(" | ".join(cells), rules, "table", slide=s.index)
             for p in s.notes:
                 findings += scan_phrases(p.text, rules, "notes", slide=s.index, off=p.off, disabled=p.disabled)
+        for sev, code, msg in s.layout_findings:
+            findings.append(Finding(sev, code, msg, s.index, None, "body"))
+        if s.off_canvas:
+            findings.append(Finding("WARNING", "OFF-CANVAS", "%d shape(s) extend past the slide edge; they are cut "
+                                    "off when projected and printed." % s.off_canvas, s.index, None, "body"))
+        if s.min_font is not None and s.min_font < opts.min_font * s.width_scale - 0.05:
+            findings.append(Finding("WARNING", "FONT-SMALL", "Smallest text is %s pt; below %s pt it is unreadable "
+                                    "from the back row (scaled to this slide width). Enlarge it or move it to notes."
+                                    % (fmt_num(s.min_font), fmt_num(opts.min_font * s.width_scale)),
+                                    s.index, None, "body"))
         if role == "backup":
             if s.body_words > opts.hard_words:
                 findings.append(Finding("INFO", "WORDS", "Backup slide has %d words; keep concise for quick "
@@ -1978,6 +2146,11 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
         elif not s.markers & {"title-ok", "assertion-ok"}:
             for sev, code, msg in assess_title(s.title, opts.title_style):
                 findings.append(Finding(sev, code, msg, s.index, None, "title"))
+        if s.title_inferred:
+            findings.append(Finding("WARNING", "TITLE-PLACEHOLDER", 'Title "%s" is a plain text box. PowerPoint\'s '
+                                    "accessibility checker, screen readers, and the outline view treat the slide as "
+                                    "untitled; put the title in the layout's title placeholder." % shorten(s.title, 40),
+                                    s.index, None, "title"))
 
         # Subtitle line between title and content
         if s.subtitle and not s.markers & {"subtitle-ok", "sentence-ok"}:
@@ -2029,6 +2202,33 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
                 findings.append(Finding("WARNING", "ORPHAN-METRIC", "Metric '%s' has no comparator (baseline, "
                                         "period, threshold, or n)." % metric, s.index, None, part))
 
+        # Sources: every number the audience sees needs a source line on the same slide
+        on_slide = [s.title] + [p.text for p in s.paras + s.labels]
+        has_source = any(SOURCE_LINE_RE.match(t.strip()) for t in on_slide)
+        claims = s.charts or s.tables or any(NUMERIC_CLAIM_RE.search(t) for t in on_slide
+                                             if not SOURCE_LINE_RE.match(t.strip()))
+        if claims and not has_source and "source-ok" not in s.markers:
+            findings.append(Finding("WARNING", "SOURCE-MISSING", "Slide shows data (chart, table, or figures) but no "
+                                    "'Sumber:' / 'Source:' line. Cite the origin under the evidence, or add "
+                                    "<!-- audit: source-ok --> for the speaker's own measurements.",
+                                    s.index, None, "body"))
+
+        # Bottom takeaway band (optional): one checkable sentence at the end of the reading path
+        bands = [(s.takeaway, s.takeaway_top)] if s.takeaway else []
+        bands += [(TAKEAWAY_RE.sub("", p.text), None) for p in s.paras if TAKEAWAY_RE.match(p.text)]
+        for band, top in bands:
+            if word_count(band) > 20:
+                findings.append(Finding("WARNING", "TAKEAWAY-LONG", "Takeaway band has %d words (max 20): \"%s\"."
+                                        % (word_count(band), shorten(band, 50)), s.index, None, "body"))
+            if not re.search(r"\d", band):
+                findings.append(Finding("INFO", "TAKEAWAY-VAGUE", "Takeaway \"%s\" carries no number. Add the "
+                                        "figure or mechanism that makes it checkable." % shorten(band, 50),
+                                        s.index, None, "body"))
+            if top is not None and top < 0.55:
+                findings.append(Finding("WARNING", "TAKEAWAY-POSITION", "Takeaway band sits in the upper half; "
+                                        "under the title it reads as a subtitle. Move it to the bottom of the slide.",
+                                        s.index, None, "body"))
+
     # Speaker notes and pacing
     core_with_notes = [s for s in core if s.notes_words > 0]
     if core and not core_with_notes:
@@ -2053,10 +2253,21 @@ def audit_deck(slides: List[Slide], rules: Sequence[Rule], opts: Options) -> Tup
         findings.append(Finding("WARNING", "RULE-OF-THREE", "%d of %d bulleted slides have exactly 3 bullets. "
                                 "Item count should follow the data." % (len(threes), len(with_bullets))))
     deck_text = " ".join([s.title for s in visible] + [p.text for s in visible for p in s.paras + s.notes])
-    if len(core) >= 4 and not LIMITATION_RE.search(deck_text):
+    academic = opts.deck_type == "academic"
+    if academic and len(core) >= 4 and not LIMITATION_RE.search(deck_text):
         findings.append(Finding("WARNING", "DECK-LIMITATION", "No limitations slide detected. "
-                                "Academic talks should state boundary conditions and threats to validity."))
-    if len(core) >= 4 and not STATS_RE.search(deck_text):
+                                "Academic talks should state boundary conditions and threats to validity "
+                                "(use --deck-type briefing for lectures and institutional briefings)."))
+    slide_text = " ".join([s.title for s in visible] + [p.text for s in visible for p in s.paras])
+    if _lang_of(TITLE_LETTER_RE.findall(slide_text)) == "id":
+        for s in visible:
+            risky = sorted({f for f, top in s.chart_formats if "," in f and top >= 1000})
+            if risky:
+                findings.append(Finding("WARNING", "CHART-LOCALE", "Chart labels use format '%s': PowerPoint draws "
+                                        "1650 as '1,650' on English systems while Indonesian text writes '1.650'. "
+                                        "Pick a unit that keeps values under 1.000, or draw the labels as text."
+                                        % risky[0], s.index, None, "body"))
+    if academic and len(core) >= 4 and not STATS_RE.search(deck_text):
         findings.append(Finding("INFO", "DECK-STATS", "No n, p, baseline, or comparator mentioned across the deck. "
                                 "Experimental evidence slides require statistical context."))
 
@@ -2352,6 +2563,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--strict", action="store_true", help="fail gate on WARNING as well")
     ap.add_argument("--title-style", choices=("phrase", "assertion"), default="phrase",
                     help="phrase (default): 2-6 word headline titles; assertion: sentence titles (Alley & Neeley)")
+    ap.add_argument("--deck-type", choices=("academic", "briefing"), default="academic",
+                    help="academic (default) also asks for limitations and statistics; briefing skips both "
+                         "(lectures, institutional briefings, training)")
+    ap.add_argument("--min-font", type=float, default=12.0,
+                    help="smallest readable text in pt on a 13.333 in wide slide (default 12, scaled by width)")
     ap.add_argument("--format", choices=("text", "json", "github"), default="text",
                     help="output format; github prints workflow annotations for pull requests")
     ap.add_argument("--json", action="store_true", help="same as --format json")
@@ -2384,7 +2600,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print("audit_slides: provide at least one file or folder", file=sys.stderr)
         return 2
     opts = Options(max_words=args.max_words, hard_words=args.hard_words, wpm=max(1, args.wpm),
-                   phrases=not args.no_phrases, title_style=args.title_style)
+                   phrases=not args.no_phrases, title_style=args.title_style, deck_type=args.deck_type,
+                   min_font=args.min_font)
     fmt = "json" if args.json else args.format
     results: List[dict] = []
     errors: List[str] = []

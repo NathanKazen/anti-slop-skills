@@ -87,6 +87,16 @@ jobs:
       - name: End-to-end .pptx audit
         run: python tests/test_pptx_e2e.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install ffmpeg for the video gate
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+
+      - name: Video gate and template render
+        run: python tests/test_video.py
+
       - name: Accuracy benchmark thresholds
         run: python bench/run_bench.py --check
 

@@ -30,6 +30,9 @@ EXTRA = [
     "Serangan ini berlaku bukan hanya pada AES-CBC, melainkan juga pada AES-CTR.",
     "Use robust standard errors (HC3) and report the effect size.",
     "Gateway checks verify 14 response headers before every deployment.",
+    "Keamanan siber bukan pilihan, tapi mandatory investment.",
+    "Security is no longer an option but a necessity.",
+    "Opsi B bukan pilihan default, tetapi bisa diaktifkan di pengaturan.",
 ]
 
 

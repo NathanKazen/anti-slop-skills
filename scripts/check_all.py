@@ -15,12 +15,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PY = [sys.executable, "-X", "utf8"]
 STEPS = [
+    ("description length <= 1024", PY + ["scripts/package_skills.py", "--check"]),
     ("shared files in sync", PY + ["scripts/sync_shared.py", "--check"]),
     ("title tests (design system)", PY + ["tests/test_titles.py", "skills/anti-slop-design-system"]),
     ("title tests (pptx)", PY + ["tests/test_titles.py", "skills/pptx-anti-slop"]),
     ("v1.1 rule regressions", PY + ["tests/test_rules_v11.py"]),
     ("UI and scaffold tests", PY + ["tests/test_ui_and_scaffold.py"]),
     ("pptx end-to-end", PY + ["tests/test_pptx_e2e.py"]),
+    ("video gates", PY + ["tests/test_video.py"]),
     ("Vale parity", PY + ["tests/test_vale_parity.py"]),
     ("benchmark thresholds", PY + ["bench/run_bench.py", "--check"]),
     ("README self-audit", PY + ["skills/anti-slop-design-system/scripts/audit_slides.py", "--doc", "README.md",

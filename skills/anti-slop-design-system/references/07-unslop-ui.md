@@ -94,6 +94,7 @@ Replace the product, thesis, or project name with a competitor's or peer's. If t
 |---|---|---|
 | Landing / App | Swap product name with a rival | Sharpen nouns, world tint, real artifact preview, signature detail |
 | Defense Slides | Swap thesis title with another project in the same department | Replace generic section titles with specific object names (`Encryption Latency: AES-GCM vs. AES-CBC`) |
+| Deck or document visuals | Swap the topic; do the palette, motif, illustrations, and photos still fit? | Rewrite the world line, then redraw motif and illustrations from it (`08` §2, §10) |
 | Journal Figure | Cover caption; could this plot belong to another paper? | Add direct finding annotations and condition labels inside the plot |
 | Docs / Modules | Swap system name | Replace toy examples with real payloads, schemas, and real failure logs |
 

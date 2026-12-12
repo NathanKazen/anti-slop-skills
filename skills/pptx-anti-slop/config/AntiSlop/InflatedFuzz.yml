@@ -28,6 +28,7 @@ tokens:
   - '\bmelampaui\s+(?:sekadar\s+)?(?:\S+\s+){0,4}?untuk\s+(?:mengubah|mentransformasi|merevolusi|mendefinisikan\s+ulang)\b'
   - '\bkini\s+lebih\s+(?:penting|krusial|relevan)\s+(?:dari|daripada)\s+(?:sebelumnya|kapan\s+pun)\b'
   - '\bspektakuler\b'
+  - '\bbukan\s+lagi\s+(?:sebuah\s+)?(?:pilihan|opsi)\b'
   # English
   - '\bcutting[-\s]edge\b'
   - '\bgame[-\s]?chang(?:er|ers|ing)\b'
@@ -53,3 +54,4 @@ tokens:
   - '\b(?:endless|limitless|infinite)\s+possibilities\b'
   - '\bthe\s+possibilities\s+are\s+endless\b'
   - '\bmore\s+than\s+ever(?:\s+before)?\b'
+  - '\bno\s+longer\s+a\s+luxury\b'

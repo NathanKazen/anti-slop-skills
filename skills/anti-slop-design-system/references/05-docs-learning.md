@@ -1,6 +1,6 @@
 # 05 · Learning Modules, Playbooks, SOPs & Technical Documentation
 
-Read after `00` for educational or operational artifacts: LMS modules, training workshops, SOPs, incident playbooks, READMEs, and system docs.
+Read after `00` for educational or operational artifacts: LMS modules, training workshops, SOPs, incident playbooks, READMEs, and system docs. For the Word or PDF file around them (page setup, styles, captions, naskah dinas formats), read `09`.
 
 ## Contents
 
